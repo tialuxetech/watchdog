@@ -2,10 +2,12 @@
 """
 canary.py - one checker, three homes.
 
-Fetches each URL in config/canary-targets.json and asserts what the page must
-look like: HTTP status, final URL after redirects, content type, minimum size,
-and marker strings that prove the page really rendered (brand name, phone
-number, the page's own Elementor stylesheet, the contact form embed).
+Checks every page the site publishes - its own sitemap is the page list, so no
+page is a favourite - and asserts what a page must look like: HTTP status,
+final URL after redirects, content type, minimum size, and marker strings that
+prove the page really rendered (brand name, phone number). A page also fails
+when a stylesheet file it links is missing, is not CSS or has collapsed in
+size, or when a contact form it used to show is gone.
 
 It is deliberately standard-library-only so the SAME script runs in:
   - GitHub Actions (watch workflow, every 5 min; daily canary)
@@ -29,14 +31,19 @@ environment, which wins):
   ALERT_EMAIL_TO                          email via SMTP (587 STARTTLS or
                                           465 implicit TLS)
   HEALTHCHECK_PING_URL                    pinged after EVERY run (/fail on
-                                          failure) - an outside service
-                                          notices if this watcher itself dies
+                                          failure outside --loop mode) - an
+                                          outside service notices if this
+                                          watcher itself dies
   HEALTHCHECK_DAILY_URL                   same, for the --digest job
   CANARY_LOG_FILE, CANARY_STATE_FILE      path overrides
 
 Usage:
-  canary.py                    one pass: check, update state, alert on change
-  canary.py --loop             stay resident, re-check every --interval secs
+  canary.py                    one pass over every target: check, update
+                               state, alert on change
+  canary.py --loop             stay resident. Every --interval secs the fast
+                               lane runs (config "fast_lane"); a few slower
+                               targets are added per tick, so the whole site
+                               is covered every few minutes without a burst
   canary.py --digest           daily summary through all channels
   canary.py --dry-run          check + log, never send anything
   canary.py --test-alert       exercise every configured alert channel
@@ -49,6 +56,7 @@ import datetime
 import gzip
 import json
 import os
+import re
 import smtplib
 import socket
 import sys
@@ -69,6 +77,17 @@ LOG_MAX_BYTES = 5 * 1024 * 1024
 DEFAULT_USER_AGENT = "MallardWatchdog-Canary/1.1"
 ALERT_TIMEOUT = 15
 NAME_WIDTH = 26
+PASSED_SHOWN = 12                      # names listed in a DOWN alert before "and N more"
+SLOW_CHECKS_PER_TICK = 6               # keeps one --loop tick short when the site hangs
+SITEMAP_REFRESH_SECONDS = 6 * 60 * 60
+STYLESHEET_EVERY_SECONDS = 15 * 60     # a file linked by many pages is fetched this often
+SHEET_FAILURE_TTL = 60                 # a FAILED stylesheet fetch is retried after this long,
+                                       # so one network blip never pins a false problem
+STYLESHEET_LINK = re.compile(r"https?://[^\"'\s<>]+/uploads/elementor/css/post-\d+\.css")
+STYLESHEET_TRACK_FROM = 5 * 1024       # a file this small when first seen is never size-checked
+STYLESHEET_SHRINK = 4                  # "collapsed" = under a quarter of the size first seen
+FORM_ID = re.compile(r"\bfluentform_(\d+)\b")
+RELEARN_SECONDS = 24 * 60 * 60         # a change that lasts this long is a redesign, not a break
 
 
 # ---------------------------------------------------------------- configuration
@@ -101,13 +120,73 @@ def setting(env_file_values, key, default=""):
 def load_config(path):
     with open(path, encoding="utf-8") as handle:
         config = json.load(handle)
-    targets = config.get("targets")
-    if not isinstance(targets, list) or not targets:
-        raise ValueError(f"no 'targets' list found in {path}")
+    targets = config.get("targets", [])
+    if not isinstance(targets, list):
+        raise ValueError(f"'targets' must be a list in {path}")
     for target in targets:
         if not target.get("name") or not target.get("url"):
             raise ValueError(f"every target needs a 'name' and a 'url': {target}")
+    if not targets and not (config.get("site") or {}).get("sitemap"):
+        raise ValueError(f"need a 'site' with a 'sitemap', or a 'targets' list, in {path}")
     return config
+
+
+def plan_targets(config, page_urls, fast_every):
+    """The full target list: fast-lane pages first, then every other page, then
+    the extra targets. Each target carries "every" (seconds between checks)."""
+    site = config.get("site") or {}
+    slow_every = int(site.get("every_seconds", fast_every))
+    base = site.get("base_url") or (urllib.parse.urljoin(site["sitemap"], "/") if site else "")
+    targets, seen = [], set()
+
+    def add_page(url, every):
+        path = urllib.parse.urlparse(url).path or "/"
+        name = "home" if path == "/" else path.strip("/")
+        if name in seen:
+            return
+        seen.add(name)
+        targets.append({"name": name, "url": url, "final_url": url,
+                        "markers": list(site.get("markers", [])),
+                        "min_bytes": site.get("min_bytes"), "every": every,
+                        "stylesheets": bool(site.get("stylesheets")),
+                        "forms": bool(site.get("forms"))})
+
+    # Fast-lane pages come from the config, so they are checked even if the
+    # sitemap ever stops listing them.
+    for path in config.get("fast_lane", []):
+        add_page(base + path.lstrip("/"), fast_every)
+    for url in page_urls:
+        add_page(url, slow_every)
+    for extra in config.get("targets", []):
+        targets.append({**extra, "every": int(extra.get("every_seconds", slow_every))})
+    return targets
+
+
+def page_list(config, known=None):
+    """Every page URL the site's sitemap lists, as (fetched_at, urls).
+
+    Re-read every few hours. If the sitemap can't be read, the previous list is
+    kept, so a sitemap problem never blinds the checker.
+    """
+    site = config.get("site") or {}
+    sitemap = site.get("sitemap")
+    if not sitemap:
+        return []
+    if known and time.time() - known[0] < SITEMAP_REFRESH_SECONDS:
+        return known
+    result = fetch(sitemap, config.get("user_agent", DEFAULT_USER_AGENT),
+                   int(config.get("timeout_seconds", 30)))
+    problem = result["error"] or (f"HTTP {result['status']}" if result["status"] != 200 else "")
+    if problem:
+        if known:
+            print(f"{now_utc()}  WARNING sitemap unavailable ({problem}); keeping the "
+                  f"previous {len(known[1])} pages", file=sys.stderr)
+            return known
+        raise OSError(f"cannot read sitemap {sitemap}: {problem}")
+    origin = urllib.parse.urljoin(sitemap, "/")
+    urls = [url for url in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", result["body"])
+            if url.startswith(origin)]
+    return (time.time(), urls)
 
 
 # ----------------------------------------------------------------------- checks
@@ -121,8 +200,8 @@ def fetch(url, user_agent, timeout):
     request = urllib.request.Request(url, headers={
         "User-Agent": user_agent,
         "Accept": "*/*",
-        # Ask for the uncompressed page so marker checks see plain text.
-        "Accept-Encoding": "identity",
+        # A sixth of the bytes on the wire; inflate() undoes it before markers are checked.
+        "Accept-Encoding": "gzip",
     })
     started = time.monotonic()
     try:
@@ -142,31 +221,38 @@ def fetch(url, user_agent, timeout):
         return result
 
     result["ms"] = int((time.monotonic() - started) * 1000)
-    result["bytes"] = len(raw)
-    body, problem = decode_body(raw, headers)
-    result["body"] = body or ""
+    data, problem = inflate(raw, (headers.get("Content-Encoding") or "").strip().lower())
+    result["bytes"] = len(data)
     if problem:
         result["error"] = problem
+        return result
+    result["body"] = data.decode(headers.get_content_charset() or "utf-8", errors="replace")
     return result
+
+
+def inflate(raw, encoding):
+    """Undo any transfer compression. Returns (bytes, problem)."""
+    try:
+        if encoding == "gzip":
+            return gzip.decompress(raw), None
+        if encoding == "deflate":
+            try:
+                return zlib.decompress(raw), None
+            except zlib.error:  # a few servers send raw deflate
+                return zlib.decompress(raw, -zlib.MAX_WBITS), None
+        if encoding not in ("", "identity"):
+            return b"", f"unsupported Content-Encoding '{encoding}'"
+    except (OSError, zlib.error) as err:
+        return b"", f"could not decode {encoding} body: {err}"
+    return raw, None
 
 
 def decode_body(raw, headers):
     """Undo any transfer compression and decode to text. Returns (text, problem)."""
-    encoding = (headers.get("Content-Encoding") or "").strip().lower()
-    try:
-        if encoding == "gzip":
-            raw = gzip.decompress(raw)
-        elif encoding == "deflate":
-            try:
-                raw = zlib.decompress(raw)
-            except zlib.error:  # a few servers send raw deflate
-                raw = zlib.decompress(raw, -zlib.MAX_WBITS)
-        elif encoding not in ("", "identity"):
-            return "", f"unsupported Content-Encoding '{encoding}'"
-    except (OSError, zlib.error) as err:
-        return "", f"could not decode {encoding} body: {err}"
-    charset = headers.get_content_charset() or "utf-8"
-    return raw.decode(charset, errors="replace"), None
+    data, problem = inflate(raw, (headers.get("Content-Encoding") or "").strip().lower())
+    if problem:
+        return "", problem
+    return data.decode(headers.get_content_charset() or "utf-8", errors="replace"), None
 
 
 def evaluate(target, result):
@@ -198,14 +284,117 @@ def evaluate(target, result):
     return problems
 
 
-def run_checks(config):
-    """Fetch and evaluate every target. Returns a list of check dicts."""
+def stylesheet_links(body):
+    """URLs of the stylesheet files a page links (query strings dropped)."""
+    return sorted(set(STYLESHEET_LINK.findall(body)))
+
+
+def check_stylesheet(url, config, state):
+    """Fetch one stylesheet file and judge it. Returns (name, problems).
+
+    It must load as CSS, and a file that was substantial when first seen must
+    not collapse to under a quarter of that size. If it has stayed small for a
+    day that is a redesign, and the new size is accepted.
+    """
+    name = "style " + url.rsplit("/", 1)[-1]
+    result = fetch(url, config.get("user_agent", DEFAULT_USER_AGENT),
+                   int(config.get("timeout_seconds", 30)))
+    problems = evaluate({"url": url, "content_type_contains": "text/css"}, result)
+    if problems:
+        return name, problems
+
+    fact = state.fact("stylesheets", name)
+    first, size = fact.get("bytes"), result["bytes"]
+    if first is None:
+        state.set_fact("stylesheets", name, bytes=size)
+        return name, []
+    collapsed = first >= STYLESHEET_TRACK_FROM and size < first // STYLESHEET_SHRINK
+    small_since = fact.get("small_since")
+    if collapsed and small_since is None:
+        small_since = time.time()
+    if small_since is not None:
+        # Cleared while the file is healthy, so the next collapse starts a fresh day.
+        state.set_fact("stylesheets", name, small_since=small_since if collapsed else None)
+    if collapsed:
+        if time.time() - small_since >= RELEARN_SECONDS:
+            state.set_fact("stylesheets", name, bytes=size, small_since=None)
+        else:
+            problems.append(f"collapsed from {first} to {size} bytes")
+    return name, problems
+
+
+def form_problems(name, body, state):
+    """A page must not lose a contact form it had. The forms a page shows on its
+    first check are remembered; a removal that lasts a day is a redesign."""
+    seen = set(FORM_ID.findall(body))
+    fact = state.fact("forms", name)
+    known = fact.get("ids")
+    gone = [form_id for form_id in known if form_id not in seen] if known else []
+    missing_since = fact.get("missing_since")
+    if gone and missing_since is None:
+        missing_since = time.time()
+    if not gone:
+        # Nothing disappeared: what the page shows now is the new truth, so a
+        # form it gains is remembered and a later removal still alerts.
+        state.set_fact("forms", name, ids=sorted(seen), missing_since=None)
+        return []
+    state.set_fact("forms", name, missing_since=missing_since)
+    if time.time() - missing_since >= RELEARN_SECONDS:
+        state.set_fact("forms", name, ids=sorted(seen), missing_since=None)
+        return []
+    return [f"contact form fluentform_{form_id} is gone" for form_id in gone]
+
+
+class Memory:
+    """What this process checked when. Loop mode uses it to give targets
+    different speeds, and to fetch a stylesheet shared by many pages only once
+    per cycle instead of once per page."""
+
+    def __init__(self):
+        self.last = {}
+        self.sheets = {}
+
+    def due(self, name, every, now=None):
+        return (now or time.time()) - self.last.get(name, 0) >= every
+
+    def done(self, name):
+        self.last[name] = time.time()
+
+    def sheet_problems(self, url, config, state):
+        known = self.sheets.get(url)
+        if known:
+            ttl = SHEET_FAILURE_TTL if known[1] else STYLESHEET_EVERY_SECONDS
+            if time.time() - known[0] < ttl:
+                return known[1]
+        _, problems = check_stylesheet(url, config, state)
+        self.sheets[url] = (time.time(), problems)
+        return problems
+
+
+def run_checks(config, targets=None, memory=None, state=None):
+    """Fetch and evaluate every target. Returns a list of check dicts.
+
+    A page that passes also has its linked stylesheets and its forms checked.
+    """
     user_agent = config.get("user_agent", DEFAULT_USER_AGENT)
-    timeout = config.get("timeout_seconds", 30)
+    timeout = int(config.get("timeout_seconds", 30))
+    if targets is None:
+        targets = plan_targets(config, [], 60)
+    memory = memory if memory is not None else Memory()
+    state = state if state is not None else StateStore()
     checks = []
-    for target in config["targets"]:
+    for target in targets:
         result = fetch(target["url"], user_agent, timeout)
         problems = evaluate(target, result)
+        if not problems:
+            if target.get("stylesheets"):
+                for url in stylesheet_links(result["body"]):
+                    found = memory.sheet_problems(url, config, state)
+                    problems.extend(f"stylesheet {url.rsplit('/', 1)[-1]}: {problem}"
+                                    for problem in found)
+            if target.get("forms"):
+                problems.extend(form_problems(target["name"], result["body"], state))
+        memory.done(target["name"])
         checks.append({
             "name": target["name"],
             "target": target,
@@ -219,14 +408,21 @@ def run_checks(config):
 # ------------------------------------------------------------------- run state
 
 class StateStore:
-    """Remembers each target's up/down state between runs (small JSON file)."""
+    """Remembers each target's up/down state between runs (small JSON file).
 
-    def __init__(self, path):
-        self.path = Path(path)
+    With no path it lives in memory only. Changes are written by save(), and
+    straight away when a target changes state.
+    """
+
+    def __init__(self, path=None):
+        self.path = Path(path) if path else None
         self.data = {"version": 1, "targets": {}}
+        self.dirty = False
         self._load()
 
     def _load(self):
+        if not self.path:
+            return
         try:
             with open(self.path, encoding="utf-8") as handle:
                 data = json.load(handle)
@@ -236,6 +432,9 @@ class StateStore:
             pass  # missing or corrupt state = start fresh
 
     def _save(self):
+        self.dirty = False
+        if not self.path:
+            return
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.path.with_suffix(".tmp")
@@ -244,6 +443,19 @@ class StateStore:
             tmp.replace(self.path)
         except OSError as err:
             print(f"warning: cannot write state file {self.path}: {err}", file=sys.stderr)
+
+    def save(self):
+        """Write the file if anything changed since the last save."""
+        if self.dirty:
+            self._save()
+
+    def fact(self, group, name):
+        """A remembered detail about a target, e.g. the size a stylesheet started at."""
+        return self.data.setdefault(group, {}).setdefault(name, {})
+
+    def set_fact(self, group, name, **fields):
+        self.fact(group, name).update(fields)
+        self.dirty = True
 
     def get(self, name):
         entry = self.data["targets"].setdefault(
@@ -259,7 +471,7 @@ class StateStore:
             entry["since"] = now_utc()
             self._save()
             return True
-        self._save()
+        self.dirty = True
         return False
 
     def record_success(self, name):
@@ -272,7 +484,7 @@ class StateStore:
             entry["since"] = now_utc()
             self._save()
             return True
-        self._save()
+        self.dirty = True
         return False
 
     def down_names(self):
@@ -377,7 +589,8 @@ def failure_message(failing, new_downs, passed, checked_at):
             lines.append(f"  {problem}")
         lines.append("")
     if passed:
-        lines.append("Passed: " + ", ".join(passed))
+        more = f" and {len(passed) - PASSED_SHOWN} more" if len(passed) > PASSED_SHOWN else ""
+        lines.append("Passed: " + ", ".join(passed[:PASSED_SHOWN]) + more)
     return "\n".join(lines)
 
 
@@ -489,17 +702,21 @@ def deliver_alerts(env, log, subject, body, dry_run):
     return sent_any
 
 
-def run_once(args, env, config):
-    """One full pass: check everything, update state, alert on transitions."""
+def run_once(args, env, config, targets=None, memory=None):
+    """One pass over the given targets (default: all): update state, alert on transitions."""
     log_path = args.log or Path(setting(env, "CANARY_LOG_FILE", DEFAULT_LOG_FILE))
     state_path = args.state_file or Path(setting(env, "CANARY_STATE_FILE", DEFAULT_STATE_FILE))
     log = Log(log_path)
+    state = None
     try:
         threshold = int(config.get("consecutive_failures", 2))
         state = StateStore(state_path)
-        checks = run_checks(config)
+        checks = run_checks(config, targets, memory, state)
+        # Quiet while all is well: a failing check gets a line, a passing one
+        # only in the daily digest.
         for check in checks:
-            log_check(log, check)
+            if check["problems"] or args.digest:
+                log_check(log, check)
 
         new_downs, recoveries = [], []
         for check in checks:
@@ -521,7 +738,10 @@ def run_once(args, env, config):
         if not args.digest:
             heartbeat = setting(env, "HEALTHCHECK_PING_URL")
             if heartbeat:
-                ok, detail = ping_healthchecks(heartbeat, failed=bool(failing))
+                # In loop mode this is purely an "I am alive" signal: /fail would
+                # alert on a single bad check, before the consecutive-failure rule has spoken.
+                ok, detail = ping_healthchecks(
+                    heartbeat, failed=bool(failing) and not args.loop)
                 log.write(f"{now_utc()}         heartbeat: "
                           f"{'pinged' + (' (/fail)' if failing else '') if ok else 'FAILED: ' + detail}")
 
@@ -569,17 +789,34 @@ def run_once(args, env, config):
         print(message, file=sys.stderr)
         return 2
     finally:
+        if state is not None:
+            state.save()
         log.close()
 
 
+def due_targets(targets, memory, interval):
+    """What one tick of --loop mode checks: the whole fast lane, then a bounded
+    number of slower targets (least recently checked first), so a tick stays
+    short even when the site hangs."""
+    now = time.time()
+    due = [t for t in targets if memory.due(t["name"], t["every"], now)]
+    fast = [t for t in due if t["every"] <= interval]
+    slow = [t for t in due if t["every"] > interval]
+    slow.sort(key=lambda t: memory.last.get(t["name"], 0))
+    return fast + slow[:SLOW_CHECKS_PER_TICK]
+
+
 def run_forever(args, env):
-    """--loop mode: stay resident, reload the config every cycle."""
+    """--loop mode: stay resident, reload the config and page list every cycle."""
     interval = max(60, args.interval)
     print(f"canary loop started: every {interval}s, Ctrl+C to stop", flush=True)
+    memory, pages = Memory(), None
     while True:
         try:
             config = load_config(args.config)
-            run_once(args, env, config)
+            pages = page_list(config, pages)
+            targets = plan_targets(config, pages[1] if pages else [], interval)
+            run_once(args, env, config, due_targets(targets, memory, interval), memory)
         except (OSError, ValueError) as err:
             print(f"{now_utc()}  ERROR bad config, retrying next cycle: {err}",
                   file=sys.stderr)
@@ -607,9 +844,11 @@ def parse_args(argv):
     parser.add_argument("--state-file", type=Path, default=None,
                         help=f"state file (default: $CANARY_STATE_FILE or {DEFAULT_STATE_FILE})")
     parser.add_argument("--loop", action="store_true",
-                        help="stay resident and re-check every --interval seconds")
+                        help="stay resident; every --interval seconds the fast lane runs "
+                             "and a few slower targets are added")
     parser.add_argument("--interval", type=int, default=900,
-                        help="seconds between checks in --loop mode (min 60, default 900)")
+                        help="seconds between fast-lane checks in --loop mode "
+                             "(min 60, default 900)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="send no alerts")
     mode.add_argument("--digest", action="store_true",
@@ -655,10 +894,12 @@ def main(argv):
 
     try:
         config = load_config(args.config)
+        pages = page_list(config)
+        targets = plan_targets(config, pages[1] if pages else [], args.interval)
     except (OSError, ValueError) as err:
         print(f"error: cannot read target list: {err}", file=sys.stderr)
         return 2
-    return run_once(args, env, config)
+    return run_once(args, env, config, targets)
 
 
 if __name__ == "__main__":

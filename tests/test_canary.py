@@ -6,6 +6,7 @@ import gzip
 import json
 import sys
 import tempfile
+import time
 import unittest
 import urllib.parse
 import zlib
@@ -172,6 +173,198 @@ class TestMessages(unittest.TestCase):
         self.assertIn("1 of 2 checks FAILING", text)
         self.assertIn("Still marked down in state: bad-one", text)
 
+    def test_failure_message_caps_the_passed_list(self):
+        failing = [("home", {"url": "https://x/"}, ["missing marker \"z\""])]
+        text = canary.failure_message(failing, {"home"}, [f"page{i}" for i in range(30)], "T")
+        self.assertIn("Passed: page0, page1", text)
+        self.assertIn("page11 and 18 more", text)
+        self.assertNotIn("page12", text)
+
+
+class TestPlan(unittest.TestCase):
+    """How the config and the sitemap become the list of checks, and which run per tick."""
+
+    SITE = {"sitemap": "https://www.example.test/page-sitemap.xml", "every_seconds": 900,
+            "markers": ["Brand"], "min_bytes": 1000, "stylesheets": True, "forms": True}
+
+    def test_fast_lane_first_then_every_page_no_duplicates(self):
+        config = {"site": self.SITE, "fast_lane": ["/", "/contact/"],
+                  "targets": [{"name": "api", "url": "https://www.example.test/wp-json/",
+                               "markers": ["Brand"], "every_seconds": 300}]}
+        pages = ["https://www.example.test/", "https://www.example.test/about/",
+                 "https://www.example.test/contact/"]
+        targets = canary.plan_targets(config, pages, 60)
+        self.assertEqual([t["name"] for t in targets], ["home", "contact", "about", "api"])
+        self.assertEqual([t["every"] for t in targets], [60, 60, 900, 300])
+        self.assertEqual(targets[2]["url"], "https://www.example.test/about/")
+        self.assertEqual(targets[2]["markers"], ["Brand"])
+        self.assertEqual(targets[2]["min_bytes"], 1000)
+        self.assertTrue(targets[0]["stylesheets"] and targets[0]["forms"])
+
+    def test_fast_lane_page_is_checked_even_if_the_sitemap_omits_it(self):
+        targets = canary.plan_targets({"site": self.SITE, "fast_lane": ["/quote/"]}, [], 60)
+        self.assertEqual(targets[0]["url"], "https://www.example.test/quote/")
+
+    def test_config_with_only_extra_targets(self):
+        config = {"targets": [{"name": "api", "url": "https://x.test/api", "markers": ["a"]}]}
+        self.assertEqual(canary.plan_targets(config, [], 60),
+                         [{"name": "api", "url": "https://x.test/api", "markers": ["a"],
+                           "every": 60}])
+
+    def test_due_targets_keeps_the_fast_lane_and_caps_the_rest(self):
+        now = time.time()
+        memory = canary.Memory()
+        targets = ([{"name": f"fast{i}", "every": 60} for i in range(3)]
+                   + [{"name": f"slow{i}", "every": 900} for i in range(8)])
+        memory.last["slow7"] = now            # checked a moment ago: not due
+        memory.last["slow0"] = now - 5000     # checked longest ago: first in line
+        for i in range(1, 7):
+            memory.last[f"slow{i}"] = now - 1000
+        due = canary.due_targets(targets, memory, 60)
+        self.assertEqual([t["name"] for t in due],
+                         ["fast0", "fast1", "fast2", "slow0", "slow1", "slow2", "slow3",
+                          "slow4", "slow5"])
+
+
+class TestFetch(unittest.TestCase):
+    class Headers(dict):
+        def get_content_charset(self):
+            return "utf-8"
+
+    def test_asks_for_gzip_and_reports_the_plain_size(self):
+        seen = {}
+        headers = self.Headers({"Content-Type": "text/html", "Content-Encoding": "gzip"})
+
+        class Response:
+            status = 200
+
+            def __init__(self):
+                self.headers = headers
+
+            def read(self):
+                return gzip.compress(b"x" * 5000)
+
+            def geturl(self):
+                return "https://example.test/"
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+        def fake_urlopen(request, timeout=None):
+            seen["encoding"] = request.get_header("Accept-encoding")
+            return Response()
+
+        original = canary.urllib.request.urlopen
+        canary.urllib.request.urlopen = fake_urlopen
+        try:
+            result = canary.fetch("https://example.test/", "test-agent", 5)
+        finally:
+            canary.urllib.request.urlopen = original
+        self.assertEqual(seen["encoding"], "gzip")
+        self.assertEqual(result["bytes"], 5000)
+        self.assertEqual(result["body"], "x" * 5000)
+        self.assertEqual(result["error"], "")
+
+
+class TestPageRules(unittest.TestCase):
+    """The rules every page gets: its linked stylesheets and the forms it showed."""
+
+    CSS = "https://www.x.test/wp-content/uploads/elementor/css/post-9.css"
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.state = canary.StateStore(Path(self.dir.name) / "state.json")
+        self.config = {"user_agent": "test-agent", "timeout_seconds": 5}
+        self.responses = {}
+        self.calls = []
+        self._original_fetch = canary.fetch
+        canary.fetch = self._fetch
+
+    def tearDown(self):
+        canary.fetch = self._original_fetch
+        self.dir.cleanup()
+
+    def _fetch(self, url, user_agent, timeout):
+        self.calls.append(url)
+        return self.responses[url]
+
+    def sheet(self, size, status=200, content_type="text/css"):
+        return make_result(body="." * size, status=status, content_type=content_type,
+                           final_url=self.CSS)
+
+    def test_stylesheet_links(self):
+        body = ('<link href="https://www.x.test/wp-content/uploads/elementor/css/post-12.css?ver=1">'
+                '<link href="https://www.x.test/wp-content/uploads/elementor/css/post-7.css">')
+        self.assertEqual(canary.stylesheet_links(body),
+                         ["https://www.x.test/wp-content/uploads/elementor/css/post-12.css",
+                          "https://www.x.test/wp-content/uploads/elementor/css/post-7.css"])
+
+    def test_stylesheet_must_load_as_css(self):
+        self.responses[self.CSS] = self.sheet(5000, status=404)
+        name, problems = canary.check_stylesheet(self.CSS, self.config, self.state)
+        self.assertEqual(name, "style post-9.css")
+        self.assertTrue(any("HTTP 404" in p for p in problems))
+        self.responses[self.CSS] = self.sheet(5000, content_type="text/html")
+        self.assertTrue(any("content-type" in p for p in
+                            canary.check_stylesheet(self.CSS, self.config, self.state)[1]))
+
+    def test_collapsed_stylesheet_alerts_then_a_redesign_is_accepted(self):
+        def problems():
+            return canary.check_stylesheet(self.CSS, self.config, self.state)[1]
+        self.responses[self.CSS] = self.sheet(40000)
+        self.assertEqual(problems(), [])                        # remembered at 40000 bytes
+        self.responses[self.CSS] = self.sheet(5000)
+        self.assertIn("collapsed from 40000 to 5000 bytes", problems())
+        self.responses[self.CSS] = self.sheet(40000)
+        self.assertEqual(problems(), [])
+        self.responses[self.CSS] = self.sheet(5000)
+        self.assertTrue(problems())                             # a fresh collapse, a fresh day
+        # small for a whole day = a redesign, not a breakage
+        self.state.set_fact("stylesheets", "style post-9.css",
+                            small_since=time.time() - canary.RELEARN_SECONDS - 1)
+        self.assertEqual(problems(), [])
+        self.assertEqual(self.state.fact("stylesheets", "style post-9.css")["bytes"], 5000)
+
+    def test_stylesheet_that_started_small_is_never_size_checked(self):
+        self.responses[self.CSS] = self.sheet(300)              # like post-5.css on the live site
+        canary.check_stylesheet(self.CSS, self.config, self.state)
+        self.responses[self.CSS] = self.sheet(0)
+        self.assertEqual(canary.check_stylesheet(self.CSS, self.config, self.state)[1], [])
+
+    def test_page_fails_when_a_linked_stylesheet_is_broken(self):
+        page = {"name": "home", "url": "https://www.x.test/", "final_url": "https://www.x.test/",
+                "markers": ["Brand"], "every": 60, "stylesheets": True}
+        body = '<a>Brand</a><link href="' + self.CSS + '?ver=2">'
+        self.responses[page["url"]] = make_result(body=body, final_url=page["url"])
+        self.responses[self.CSS] = self.sheet(5000)
+        checks = canary.run_checks(self.config, [page, {**page, "name": "about"}])
+        self.assertEqual([c["ok"] for c in checks], [True, True])
+        self.assertEqual(self.calls, [page["url"], self.CSS, page["url"]])  # once for both pages
+
+        self.responses[self.CSS] = self.sheet(5000, status=500)
+        checks = canary.run_checks(self.config, [page], canary.Memory())
+        self.assertIn("stylesheet post-9.css: HTTP 500 (expected 200)", checks[0]["problems"])
+
+    def test_page_fails_when_a_remembered_form_is_gone(self):
+        name, body = "contact", '<h1>Brand</h1><div id="fluentform_4"></div>'
+        broken = "<h1>Brand</h1>"
+        self.assertEqual(canary.form_problems(name, body, self.state), [])
+        self.assertEqual(canary.form_problems(name, body, self.state), [])
+        self.assertEqual(canary.form_problems(name, broken, self.state),
+                         ["contact form fluentform_4 is gone"])
+        self.assertEqual(canary.form_problems(name, body, self.state), [])   # it came back
+        canary.form_problems(name, broken, self.state)
+        # gone for a whole day = a redesign, not a breakage
+        self.state.set_fact("forms", name, missing_since=time.time() - canary.RELEARN_SECONDS - 1)
+        self.assertEqual(canary.form_problems(name, broken, self.state), [])
+
+    def test_page_that_never_had_a_form_never_alerts(self):
+        self.assertEqual(canary.form_problems("faq", "<h1>Brand</h1>", self.state), [])
+        self.assertEqual(canary.form_problems("faq", "<h1>Brand</h1>", self.state), [])
+
 
 class TestEmailBuild(unittest.TestCase):
     def test_headers_and_body(self):
@@ -249,6 +442,13 @@ class TestEndToEnd(unittest.TestCase):
         self.assertEqual(canary.main(self._argv()), 0)
         state = json.loads((self.tmp / "state.json").read_text(encoding="utf-8"))
         self.assertEqual(state["targets"]["broken"]["status"], "up")
+
+    def test_clean_run_logs_one_line(self):
+        """A healthy run must not flood the log: one summary line."""
+        self.assertEqual(canary.main(self._argv(["--dry-run"])), 0)
+        log = (self.tmp / "run.log").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(log), 1)
+        self.assertIn("RESULT OK    all 2 checks passed", log[0])
 
     def test_digest_mode_sends_without_channels(self):
         # digest with no channels configured: must not crash, must log the warning

@@ -1,66 +1,52 @@
 {
   "_readme": [
-    "Targets for scripts/canary.py. The same list serves the GitHub Actions watch",
-    "workflow and the Nodaroo container's --loop mode.",
-    "markers              exact, case-sensitive strings that must appear somewhere in the raw",
-    "                     response body (the HTML or CSS source, not the rendered page text).",
-    "                     Verified against the live site on 2026-11-24; markers are PER PAGE -",
-    "                     post-10559.css belongs to '/', post-16670.css to '/mallard-nest/',",
-    "                     post-1390.css to '/contact/'. Do NOT put all three on every page.",
-    "final_url            if set, the page must not have been redirected anywhere else.",
-    "expect_status        HTTP status the URL must end on after redirects (default 200).",
-    "content_type_contains / min_bytes   extra guards for the stylesheet files.",
-    "consecutive_failures how many consecutive failing runs before one DOWN alert fires",
-    "                     (recovery alerts fire on the first passing run afterwards).",
-    "                     2 = immune to a single dropped Actions run or one bad request."
+    "Targets for scripts/canary.py. The same list serves the Nodaroo container's --loop",
+    "mode and the GitHub Actions workflows.",
+    "",
+    "NO PAGE IS A FAVOURITE. 'site' takes every page the site's own sitemap publishes and gives",
+    "them all one standard check. 'fast_lane' only decides which pages are ALSO checked every",
+    "tick, chosen by what a page is for (pages whose job is to bring in a lead), never by how",
+    "recently a page was built or discussed. Every page is checked at the slower speed anyway.",
+    "",
+    "fast_lane             site-relative paths checked every --interval seconds (60 s on the container).",
+    "every_seconds         how often every other page, and the extra targets by default, are checked.",
+    "markers               exact, case-sensitive strings that must appear in a page's source.",
+    "                      All 47 pages carried brand name and phone number on 2026-11-27.",
+    "min_bytes             a page smaller than this has not really rendered.",
+    "stylesheets           true = a page also fails when a stylesheet file it links is missing,",
+    "                      is not CSS, or has collapsed to under a quarter of the size first seen.",
+    "forms                 true = a page also fails when a contact form it used to show is gone.",
+    "targets               extra checks that are not pages; every_seconds sets each one's own speed.",
+    "consecutive_failures how many consecutive failing checks before one DOWN alert fires",
+    "                      (a recovery alert fires on the first passing check afterwards).",
+    "                      2 = immune to a single dropped run or one bad request.",
+    "timeout_seconds       per-request limit. Checks run one at a time, so a struggling site only",
+    "                      ever sees one request from the checker."
   ],
   "user_agent": "MallardWatchdog-Canary/1.1",
-  "timeout_seconds": 30,
+  "timeout_seconds": 10,
   "consecutive_failures": 2,
+  "site": {
+    "sitemap": "https://www.mallardroofing.com/page-sitemap.xml",
+    "every_seconds": 900,
+    "markers": ["Mallard Roofing", "405-364-4501"],
+    "min_bytes": 20000,
+    "stylesheets": true,
+    "forms": true
+  },
+  "fast_lane": [
+    "/",
+    "/contact/",
+    "/roof-quote-in-30-seconds/",
+    "/free-roof-inspection/",
+    "/24-7-emergency-roof-repair/"
+  ],
   "targets": [
-    {
-      "name": "homepage",
-      "url": "https://www.mallardroofing.com/",
-      "final_url": "https://www.mallardroofing.com/",
-      "markers": ["Mallard Roofing", "post-10559.css", "405-364-4501"]
-    },
-    {
-      "name": "mallard-nest",
-      "url": "https://www.mallardroofing.com/mallard-nest/",
-      "final_url": "https://www.mallardroofing.com/mallard-nest/",
-      "markers": ["Mallard Nest", "Mallard Roofing", "post-16670.css", "405-364-4501"]
-    },
-    {
-      "name": "contact",
-      "url": "https://www.mallardroofing.com/contact/",
-      "final_url": "https://www.mallardroofing.com/contact/",
-      "markers": ["Mallard Roofing", "405-364-4501", "fluentform_4"]
-    },
     {
       "name": "wp-json-api",
       "url": "https://www.mallardroofing.com/wp-json/",
-      "markers": ["Mallard Construction"]
-    },
-    {
-      "name": "homepage-stylesheet",
-      "url": "https://www.mallardroofing.com/wp-content/uploads/elementor/css/post-10559.css",
-      "content_type_contains": "text/css",
-      "min_bytes": 45000,
-      "markers": [".elementor-10559"]
-    },
-    {
-      "name": "mallard-nest-stylesheet",
-      "url": "https://www.mallardroofing.com/wp-content/uploads/elementor/css/post-16670.css",
-      "content_type_contains": "text/css",
-      "min_bytes": 40000,
-      "markers": [".elementor-16670"]
-    },
-    {
-      "name": "contact-stylesheet",
-      "url": "https://www.mallardroofing.com/wp-content/uploads/elementor/css/post-1390.css",
-      "content_type_contains": "text/css",
-      "min_bytes": 10000,
-      "markers": [".elementor-1390"]
+      "markers": ["Mallard Construction"],
+      "every_seconds": 300
     }
   ]
 }
