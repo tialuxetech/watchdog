@@ -849,16 +849,40 @@ def due_targets(targets, memory, interval):
     return fast + slow[:SLOW_CHECKS_PER_TICK]
 
 
+def seed_memory_from_state(memory, state_path, targets):
+    """After a restart, trust the state file's last_at timestamps as the
+    rotation's starting point, so the process doesn't re-check the head of the
+    list first and leave the tail waiting for a few minutes."""
+    state = StateStore(state_path)
+    for target in targets:
+        at = state.get(target["name"]).get("last_at")
+        if not at:
+            continue
+        try:
+            when = datetime.datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ").replace(
+                tzinfo=datetime.timezone.utc)
+            memory.last[target["name"]] = when.timestamp()
+        except ValueError:
+            pass  # a future format change must not break the loop
+
+
 def run_forever(args, env):
     """--loop mode: stay resident, reload the config and page list every cycle."""
     interval = max(60, args.interval)
     print(f"canary loop started: every {interval}s, Ctrl+C to stop", flush=True)
-    memory, pages = Memory(), None
+    memory, pages, seeded = Memory(), None, False
     while True:
         try:
             config = load_config(args.config)
             pages = page_list(config, pages)
             targets = plan_targets(config, pages[1] if pages else [], interval)
+            if not seeded:
+                seed_memory_from_state(
+                    memory,
+                    Path(args.state_file or setting(env, "CANARY_STATE_FILE",
+                                                    DEFAULT_STATE_FILE)),
+                    targets)
+                seeded = True
             run_once(args, env, config, due_targets(targets, memory, interval), memory,
                      active_names={t["name"] for t in targets})
         except (OSError, ValueError) as err:

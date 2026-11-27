@@ -186,6 +186,36 @@ class TestHistory(unittest.TestCase):
         self.assertEqual(reopened.get("home")["last_ms"], 250)
 
 
+class TestSeed(unittest.TestCase):
+    """After a restart the rotation resumes where the state file left off."""
+
+    def test_seed_sets_last_from_state_and_tolerates_gaps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "state.json"
+            state = canary.StateStore(path)
+            state.note_result("fresh", True, 10, "https://x.test/", 60)
+            state.save()
+            memory = canary.Memory()
+            canary.seed_memory_from_state(memory, path, [{"name": "fresh"},
+                                                         {"name": "never-checked"}])
+            self.assertIn("fresh", memory.last)
+            self.assertNotIn("never-checked", memory.last)
+            # a freshly checked target is not due again for its interval
+            self.assertFalse(memory.due("fresh", 900))
+            self.assertTrue(memory.due("never-checked", 900))
+
+    def test_seed_ignores_bad_timestamps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "state.json"
+            state = canary.StateStore(path)
+            state.get("weird")["last_at"] = "not-a-timestamp"
+            state.dirty = True
+            state.save()
+            memory = canary.Memory()
+            canary.seed_memory_from_state(memory, path, [{"name": "weird"}])
+            self.assertNotIn("weird", memory.last)
+
+
 class TestPrune(unittest.TestCase):
     """Entries the current plan no longer checks leave the state (and the page)."""
 
