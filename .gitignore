@@ -1,0 +1,15 @@
+# Secrets - values live in GitHub Actions secrets or the container's local .env
+.env
+
+# Runtime state (container/Actions own these; git history is written by Actions)
+state/
+
+# Python
+__pycache__/
+*.pyc
+
+# Scratch files from deploy tooling
+tools/.signed_*
+
+# Old placeholder layout
+windows/
