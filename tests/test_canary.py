@@ -186,6 +186,33 @@ class TestHistory(unittest.TestCase):
         self.assertEqual(reopened.get("home")["last_ms"], 250)
 
 
+class TestPrune(unittest.TestCase):
+    """Entries the current plan no longer checks leave the state (and the page)."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.state = canary.StateStore(Path(self.dir.name) / "state.json")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_stale_entries_removed_recent_kept(self):
+        self.state.note_result("active", True, 10, "https://x.test/", 60)
+        legacy = self.state.get("legacy")          # old-format entry: no last_at
+        legacy["status"] = "up"
+        old = self.state.get("stale")
+        old["last_at"] = "2020-01-01T00:00:00Z"    # active-plan name but ancient
+        self.state.dirty = True
+        self.state.prune({"active", "stale"})      # legacy is NOT in the plan
+        self.assertIn("active", self.state.data["targets"])
+        self.assertIn("stale", self.state.data["targets"])   # in plan: kept
+        self.assertNotIn("legacy", self.state.data["targets"])
+        self.state.save()
+        self.assertEqual(
+            canary.StateStore(Path(self.dir.name) / "state.json").data["targets"],
+            self.state.data["targets"])
+
+
 class TestMessages(unittest.TestCase):
     def test_failure_message_marks_new_down(self):
         failing = [("home", {"url": "https://x/"}, ["missing marker \"z\""])]

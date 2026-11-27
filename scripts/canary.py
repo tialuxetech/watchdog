@@ -510,6 +510,23 @@ class StateStore:
     def down_names(self):
         return [n for n, t in self.data["targets"].items() if t.get("status") == "down"]
 
+    def prune(self, active_names):
+        """Drop entries the current plan no longer checks (e.g. leftovers from
+        an older target list). An entry is kept if it was checked in the last
+        RELEARN_SECONDS, so a page the sitemap briefly omits keeps its state."""
+        cutoff = (datetime.datetime.now(datetime.timezone.utc)
+                  - datetime.timedelta(seconds=RELEARN_SECONDS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        removed = False
+        for name in list(self.data["targets"]):
+            entry = self.data["targets"][name]
+            if name in active_names:
+                continue
+            if entry.get("last_at", "") < cutoff or not entry.get("last_at"):
+                del self.data["targets"][name]
+                removed = True
+        if removed:
+            self.dirty = True
+
 
 # -------------------------------------------------------------------- alerting
 
@@ -722,7 +739,7 @@ def deliver_alerts(env, log, subject, body, dry_run):
     return sent_any
 
 
-def run_once(args, env, config, targets=None, memory=None):
+def run_once(args, env, config, targets=None, memory=None, active_names=None):
     """One pass over the given targets (default: all): update state, alert on transitions."""
     log_path = args.log or Path(setting(env, "CANARY_LOG_FILE", DEFAULT_LOG_FILE))
     state_path = args.state_file or Path(setting(env, "CANARY_STATE_FILE", DEFAULT_STATE_FILE))
@@ -731,6 +748,8 @@ def run_once(args, env, config, targets=None, memory=None):
     try:
         threshold = int(config.get("consecutive_failures", 2))
         state = StateStore(state_path)
+        if active_names is not None:
+            state.prune(active_names)
         checks = run_checks(config, targets, memory, state)
         for check in checks:
             state.note_result(check["name"], not check["problems"],
@@ -840,7 +859,8 @@ def run_forever(args, env):
             config = load_config(args.config)
             pages = page_list(config, pages)
             targets = plan_targets(config, pages[1] if pages else [], interval)
-            run_once(args, env, config, due_targets(targets, memory, interval), memory)
+            run_once(args, env, config, due_targets(targets, memory, interval), memory,
+                     active_names={t["name"] for t in targets})
         except (OSError, ValueError) as err:
             print(f"{now_utc()}  ERROR bad config, retrying next cycle: {err}",
                   file=sys.stderr)
