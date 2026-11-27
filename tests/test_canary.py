@@ -150,6 +150,42 @@ class TestStateMachine(unittest.TestCase):
         self.assertTrue(state.record_failure("a", 3))
 
 
+class TestHistory(unittest.TestCase):
+    """note_result feeds the status page: latest outcome + hourly ok/fail buckets."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.state = canary.StateStore(Path(self.dir.name) / "state.json")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_note_result_records_latest_and_bucket(self):
+        self.state.note_result("home", True, 250, "https://x.test/", 60)
+        self.state.note_result("home", False, 9000, "https://x.test/", 60)
+        entry = self.state.get("home")
+        self.assertEqual(entry["url"], "https://x.test/")
+        self.assertEqual(entry["every"], 60)
+        self.assertFalse(entry["last_ok"])
+        self.assertEqual(entry["last_ms"], 9000)
+        hour = entry["last_at"][:13] + ":00:00Z"
+        self.assertEqual(entry["hist"][hour], [1, 1])
+
+    def test_old_buckets_are_pruned(self):
+        stale = "2020-01-01T00:00:00Z"
+        self.state.get("home")["hist"] = {stale: [5, 0]}
+        self.state.dirty = True
+        self.state.note_result("home", True, 10, "https://x.test/", 60)
+        self.assertNotIn(stale, self.state.get("home")["hist"])
+        self.assertLessEqual(len(self.state.get("home")["hist"]), canary.HISTORY_HOURS)
+
+    def test_history_survives_restart(self):
+        self.state.note_result("home", True, 250, "https://x.test/", 60)
+        self.state.save()
+        reopened = canary.StateStore(Path(self.dir.name) / "state.json")
+        self.assertEqual(reopened.get("home")["last_ms"], 250)
+
+
 class TestMessages(unittest.TestCase):
     def test_failure_message_marks_new_down(self):
         failing = [("home", {"url": "https://x/"}, ["missing marker \"z\""])]

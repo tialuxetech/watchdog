@@ -1,28 +1,31 @@
 #!/usr/bin/env python3
-"""Nodaroo entrypoint (Startup PY_FILE=app.py).
+"""Nodaroo entrypoint (Startup PY_FILE=app.py) - supervisor for two jobs:
 
-Sends one test alert first, so the alert channels are proven on every start,
-then runs the canary as an always-on loop: every 60 seconds the fast-lane
-pages, plus a few of the slower targets each tick (see config/canary-targets.json).
+1. the canary loop (scripts/canary.py --loop --interval 60), restarted
+   automatically if it ever dies (10 s backoff), and
+2. the status page (scripts/status_server.py) on the server's public port,
+   so http://se5.nodaroo.fun:26464/ shows the live dashboard.
 
-The Nodaroo panel has no variable for the interval, so change it here, push,
-and Restart the server (AUTO_UPDATE pulls on every start). CANARY_INTERVAL in
-the environment still wins where one can be set.
+Both are stdlib only. On start, one test alert is sent through every
+configured channel (see .env), so every restart proves alerting works.
 
-Layout in /home/container (this repo, cloned by the panel):
-  app.py, scripts/canary.py, config/canary-targets.json
-  .env      alert channel secrets - created on the server only, never committed
-  state/    log and run state - created automatically
+The panel has no variable for the interval, so change it here, push, and
+Restart the server (AUTO_UPDATE pulls on every start). CANARY_INTERVAL in the
+environment still wins where one can be set.
 """
 
 import os
-import runpy
 import subprocess
 import sys
+import threading
+import time
+from pathlib import Path
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 CANARY = os.path.join(BASE, "scripts", "canary.py")
+SERVER = os.path.join(BASE, "scripts", "status_server.py")
 DEFAULT_INTERVAL = 60
+RESPAWN_DELAY = 10
 
 
 def test_alerts():
@@ -33,11 +36,42 @@ def test_alerts():
               file=sys.stderr)
 
 
+def canary_watchdog(interval, stop_event):
+    """Keep a canary-loop process alive forever."""
+
+    def spawn():
+        env = dict(os.environ)
+        env["CANARY_INTERVAL"] = interval
+        return subprocess.Popen([sys.executable, CANARY, "--loop", "--interval", interval],
+                                env=env)
+
+    child = spawn()
+    while not stop_event.is_set():
+        if child.poll() is None:
+            time.sleep(2)
+            continue
+        code = child.returncode
+        print(f"canary exited with {code}; respawning in {RESPAWN_DELAY}s", flush=True)
+        stop_event.wait(RESPAWN_DELAY)
+        if not stop_event.is_set():
+            child = spawn()
+
+
 def main() -> int:
     test_alerts()
+
     interval = os.environ.get("CANARY_INTERVAL", str(DEFAULT_INTERVAL))
-    sys.argv = ["canary.py", "--loop", "--interval", interval]
-    runpy.run_path(CANARY, run_name="__main__")
+    stop_event = threading.Event()
+    threading.Thread(target=canary_watchdog, args=(interval, stop_event),
+                     daemon=True).start()
+
+    # The web server runs in the main thread: a crash in the status page must
+    # not take the canary with it, and the container stays alive as long as
+    # this thread serves.
+    import runpy
+    # The panel exports SERVER_PORT (the allocation). PORT is for local runs.
+    os.environ.setdefault("PORT", os.environ.get("SERVER_PORT", "26464"))
+    runpy.run_path(SERVER, run_name="__main__")
     return 0
 
 

@@ -88,6 +88,7 @@ STYLESHEET_TRACK_FROM = 5 * 1024       # a file this small when first seen is ne
 STYLESHEET_SHRINK = 4                  # "collapsed" = under a quarter of the size first seen
 FORM_ID = re.compile(r"\bfluentform_(\d+)\b")
 RELEARN_SECONDS = 24 * 60 * 60         # a change that lasts this long is a redesign, not a break
+HISTORY_HOURS = 48                     # hourly ok/fail buckets kept per target for the status page
 
 
 # ---------------------------------------------------------------- configuration
@@ -457,6 +458,25 @@ class StateStore:
         self.fact(group, name).update(fields)
         self.dirty = True
 
+    def note_result(self, name, ok, ms, url, every):
+        """Record one check outcome for the status page: the latest result and
+        an hourly ok/fail bucket (last HISTORY_HOURS hours, older pruned)."""
+        entry = self.get(name)
+        entry["url"] = url
+        entry["every"] = int(every)
+        entry["last_ok"] = bool(ok)
+        entry["last_ms"] = int(ms)
+        entry["last_at"] = now_utc()
+        hour = now_utc()[:13] + ":00:00Z"      # e.g. 2026-11-27T17:00:00Z
+        hist = entry.setdefault("hist", {})
+        bucket = hist.setdefault(hour, [0, 0])  # [ok, fail]
+        bucket[0 if ok else 1] += 1
+        cutoff = (datetime.datetime.now(datetime.timezone.utc)
+                  - datetime.timedelta(hours=HISTORY_HOURS)).strftime("%Y-%m-%dT%H:00:00Z")
+        for stale in [h for h in hist if h < cutoff]:
+            del hist[stale]
+        self.dirty = True
+
     def get(self, name):
         entry = self.data["targets"].setdefault(
             name, {"status": "up", "fails": 0, "since": None})
@@ -712,6 +732,10 @@ def run_once(args, env, config, targets=None, memory=None):
         threshold = int(config.get("consecutive_failures", 2))
         state = StateStore(state_path)
         checks = run_checks(config, targets, memory, state)
+        for check in checks:
+            state.note_result(check["name"], not check["problems"],
+                              check["result"]["ms"], check["target"]["url"],
+                              check["target"].get("every", 60))
         # Quiet while all is well: a failing check gets a line, a passing one
         # only in the daily digest.
         for check in checks:
