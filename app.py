@@ -27,37 +27,10 @@ DEFAULT_INTERVAL = 60
 
 def test_alerts():
     """Prove the alert channels work. Failing here must not stop the checks."""
-    # TEMPORARY DIAGNOSTIC: why can't the container see /home/container/.env?
-    import traceback
-    from pathlib import Path as _P
-    lines = [f"diag at {__import__('datetime').datetime.utcnow().isoformat()}Z",
-             f"BASE={BASE}", f"uid={os.geteuid()} cwd={os.getcwd()}"]
-    env_path = _P(BASE) / ".env"
-    lines.append(f"env_path={env_path} exists={env_path.exists()} size={env_path.stat().st_size if env_path.exists() else '-'}")
-    if env_path.exists():
-        raw = env_path.read_bytes()
-        lines.append(f"first bytes={raw[:40]!r}")
-        sys.path.insert(0, os.path.join(BASE, "scripts"))
-        import canary as _c
-        parsed = _c.load_env_file(env_path)
-        lines.append("parsed keys: " + ", ".join(f"{k}={v[:8]}..." for k, v in parsed.items()))
-        lines.append(f"os.environ has TEL? {any(k.startswith('TELEGRAM') for k in os.environ)}")
-    try:
-        result = subprocess.run([sys.executable, CANARY, "--test-alert"],
-                                capture_output=True, text=True, timeout=60)
-        lines.append(f"test-alert exit={result.returncode}")
-        lines.append("stdout: " + result.stdout.strip().replace("\n", " | ")[:300])
-        lines.append("stderr: " + result.stderr.strip().replace("\n", " | ")[:300])
-    except Exception:
-        lines.append("test-alert crashed: " + traceback.format_exc()[-300:])
-    try:
-        diag_dir = _P(BASE) / "state"
-        diag_dir.mkdir(parents=True, exist_ok=True)
-        (diag_dir / "test-alert-debug.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    except OSError:
-        pass
-    for line in lines:
-        print(line, flush=True)
+    result = subprocess.run([sys.executable, CANARY, "--test-alert"])
+    if result.returncode:
+        print(f"warning: test alert did not fully succeed (exit {result.returncode})",
+              file=sys.stderr)
 
 
 def main() -> int:

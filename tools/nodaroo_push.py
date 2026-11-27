@@ -40,19 +40,20 @@ DEFAULT_BASE = "https://panel.nodaroo.com"
 TIMEOUT = 30
 
 
-def api(base, key, method, path, payload=None):
-    """One panel REST call. Returns (status, body-dict-or-text)."""
+def raw_call(base, key, method, path, body=None, content_type="text/plain"):
+    """One REST call with a RAW body (Nodaroo's files/write stores the body
+    verbatim and files/contents returns raw bytes - no JSON envelopes).
+    Returns (status, body-text)."""
     url = base.rstrip("/") + path
-    data = json.dumps(payload).encode() if payload is not None else None
+    data = body.encode("utf-8") if isinstance(body, str) else body
     req = urllib.request.Request(url, data=data, method=method)
     req.add_header("Authorization", f"Bearer {key}")
-    req.add_header("Accept", "application/json")
-    req.add_header("Content-Type", "application/json")
+    if content_type:
+        req.add_header("Content-Type", content_type)
     req.add_header("User-Agent", "watchdog-deploy/1.0")
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-            body = resp.read().decode("utf-8", "replace")
-            return resp.status, (json.loads(body) if body.strip() else {})
+            return resp.status, resp.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as err:
         return err.code, err.read().decode("utf-8", "replace")[:500]
     except Exception as exc:  # noqa: BLE001 - report any transport failure
@@ -83,8 +84,7 @@ def main():
     if args.command == "put":
         text = args.local.read_text(encoding="utf-8")
         path = f"/api/client/servers/{srv}/files/write?file={urllib.parse.quote(args.remote)}"
-        status, body = api(base, key, "POST", path,
-                           {"content": base64.b64encode(text.encode()).decode()})
+        status, body = raw_call(base, key, "POST", path, text)
         print(f"put {args.local} -> {args.remote}: HTTP {status}"
               f"{'' if status in (200, 201, 204) else f'  {body}'}")
         sys.exit(0 if status in (200, 201, 204) else 1)
@@ -102,11 +102,10 @@ def main():
 
     if args.command == "read":
         path = f"/api/client/servers/{srv}/files/contents?file={urllib.parse.quote(args.remote)}"
-        status, body = api(base, key, "GET", path)
+        status, body = raw_call(base, key, "GET", path)
         if status != 200:
             sys.exit(f"read failed: HTTP {status}: {body}")
-        content = body.get("content", "") if isinstance(body, dict) else str(body)
-        print(base64.b64decode(content).decode("utf-8", "replace"))
+        print(body, end="" if body.endswith("\n") else "\n")
         sys.exit(0)
 
     if args.command == "delete":
