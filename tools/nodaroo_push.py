@@ -110,9 +110,11 @@ def main():
 
     if args.command == "delete":
         root = urllib.parse.urlparse("file://" + args.remote).path.rsplit("/", 1)
-        path = f"/api/client/servers/{srv}/files/delete"
-        status, body = api(base, key, "POST", path,
-                           {"root": root[0] + "/" if root[0] else "/", "files": [root[1]]})
+        status, body = raw_call(base, key, "POST", "/api/client/servers/{srv}/files/delete"
+                                .format(srv=srv),
+                                json.dumps({"root": root[0] + "/" if root[0] else "/",
+                                            "files": [root[1]]}),
+                                content_type="application/json")
         print(f"delete {args.remote}: HTTP {status}"
               f"{'' if status in (200, 201, 204) else f'  {body}'}")
         sys.exit(0 if status in (200, 201, 204) else 1)
