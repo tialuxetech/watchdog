@@ -131,11 +131,11 @@ PAGE = r"""<!doctype html>
 <title>Mallard Roofing · Site Status</title>
 <style>
 :root{
-  --bg:#eef2f7; --card:rgba(255,255,255,.55); --card-solid:#ffffff;
-  --ink:#16202e; --muted:#5c6b80; --line:rgba(255,255,255,.55);
+  --bg:#eef2f7; --card:rgba(255,255,255,.72); --card-solid:#ffffff;
+  --ink:#16202e; --muted:#5c6b80; --line:rgba(255,255,255,.65);
   --edge:rgba(22,32,46,.08);
   --green:#15a350; --green-bg:rgba(21,163,80,.12); --red:#dc2626;
-  --red-bg:rgba(220,38,38,.12); --amber:#d97706; --amber-bg:rgba(217,119,6,.14);
+  --red-bg:rgba(220,38,38,.12); --amber:#ea8f06; --amber-bg:rgba(234,143,6,.16);
   --grey:rgba(100,116,139,.35); --accent:#0f766e;
   --tip-bg:rgba(16,24,38,.92); --tip-ink:#e8eef7;
   --shadow:0 2px 6px rgba(15,23,42,.06),0 18px 44px rgba(15,23,42,.10);
@@ -191,9 +191,11 @@ h1 .sep{color:var(--accent)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
   gap:15px;margin-top:22px}
+/* NOTE: no backdrop-filter here on purpose - 48 blurred layers drag even on
+   fast machines (the user reported exactly that). The translucent card over
+   the blurred background blobs keeps the glass look at a fraction of the cost. */
 .card{position:relative;border:1px solid var(--line);border-radius:16px;
   padding:15px 17px;background:var(--card);
-  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
   box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease}
 .card:hover{transform:translateY(-3px);box-shadow:0 4px 10px rgba(15,23,42,.09),
   0 26px 56px rgba(15,23,42,.14)}
@@ -241,7 +243,6 @@ h1 .sep{color:var(--accent)}
 section h2{font-size:13.5px;margin:32px 0 10px;color:var(--muted);font-weight:650;
   text-transform:uppercase;letter-spacing:.06em}
 .events{border:1px solid var(--line);border-radius:16px;background:var(--card);
-  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
   box-shadow:var(--shadow);overflow:hidden}
 .event{display:flex;gap:12px;padding:11px 17px;border-top:1px solid var(--edge);
   font-size:13.5px;align-items:center}

@@ -31,12 +31,20 @@ import difflib
 import gzip
 import json
 import re
+import time
 from pathlib import Path
 
 SNAP_DIR_NAME = "snapshots"
 STORE_NAME = "pagediff.json"
-MIN_BODY_BYTES = 200          # below this a body is an error page, not content
+STORE_VERSION = 2                 # bump when normalize() changes meaning: old baselines
+                                  # (sha computed under different rules) are silently rebuilt
+MIN_BODY_BYTES = 200              # below this a body is an error page, not content
 MAX_SNAPSHOT_BYTES = 2 * 1024 * 1024
+ALERT_COOLDOWN_SECONDS = 30 * 60  # per page: after an alert, further confirmed changes
+                                  # within this window update the baseline SILENTLY, so a
+                                  # churning page can never flood the alert channel
+MAX_ALERTS_PER_HOUR = 10          # global budget: beyond this, changes are logged but
+                                  # not sent, so real DOWN/RECOVERY alerts stay visible
 
 # (pattern, replacement) applied in order. Keep these anchored to the specific
 # plugin constructs - a broad rule could hide a real change.
@@ -56,6 +64,12 @@ VOLATILE = [
     (re.compile(r'("previous_data_hash"\s*:\s*")[^"]*(")'), r"\1\2"),
     # the intermittent image-preload tag (present on cache hits, absent on regen)
     (re.compile(r"<link[^>]*data-smush-preload[^>]*>\s*"), ""),
+    # Elementor/WP asset version stamps (?ver=179572) churn on their own -
+    # measured 2026-11-28: they changed twice in 20 minutes across 40+ pages,
+    # flooding the diff. The stamp is a cache-buster, not content; the CSS
+    # files themselves are guarded by the canary's stylesheet rules.
+    # (href comes in both quote styles on the live site.)
+    (re.compile(r'((?:href|src)=["\'][^"\']*\.(?:css|js)\?ver=)[0-9a-fA-F]+'), r"\1"),
 ]
 
 
@@ -104,15 +118,21 @@ class Store:
         self.dir = Path(state_dir)
         self.snaps = self.dir / SNAP_DIR_NAME
         self.path = self.dir / STORE_NAME
-        self.data = {"version": 1, "pages": {}}
+        self.data = {"version": STORE_VERSION, "pages": {}, "alert_log": []}
         self.snaps.mkdir(parents=True, exist_ok=True)
         try:
             with open(self.path, encoding="utf-8") as handle:
                 loaded = json.load(handle)
-            if isinstance(loaded, dict) and isinstance(loaded.get("pages"), dict):
+            if (isinstance(loaded, dict) and isinstance(loaded.get("pages"), dict)
+                    and loaded.get("version") == STORE_VERSION):
                 self.data = loaded
+                self.data.setdefault("alert_log", [])
         except (OSError, ValueError):
             pass  # first run or corrupt store: start fresh
+        # a version bump means baselines were computed under different rules -
+        # keep nothing: every page re-baselines silently, nobody gets spammed
+        if self.data.get("version") != STORE_VERSION:
+            self.data = {"version": STORE_VERSION, "pages": {}, "alert_log": []}
 
     def page(self, name):
         return self.data["pages"].setdefault(
@@ -196,12 +216,31 @@ def observe(checks, *, config, env, log, state_dir, dry_run, memory_ok=True):
 
         old_text = store.read_snapshot(name) or ""
         summary = summarize_diff(old_text, refetch_norm)
-        subject = f"[watchdog] CONTENT CHANGED: {name}"
-        body_text = (f"[watchdog] page content changed: {name} ({entry['url']})\n"
-                     f"{summary}\n\n"
-                     "If the page looks fine this was the new baseline; the next "
-                     "real change will alert again.")
-        canary.deliver_alerts(env, log, subject, body_text, dry_run)
+
+        # Rate limiting: a page that just alerted stays quiet for a while, and
+        # the channel as a whole has an hourly budget - a burst of changes must
+        # never bury the DOWN/RECOVERY alerts.
+        now = time.time()
+        last_alert = entry.get("last_alert", 0)
+        budget = [ts for ts in store.data.get("alert_log", []) if now - ts < 3600]
+        store.data["alert_log"] = budget
+        if now - last_alert < ALERT_COOLDOWN_SECONDS:
+            log.write(f"{_now()}  PAGEDIFF {name}: changed again within the "
+                      f"cooldown - baseline updated silently")
+        elif len(budget) >= MAX_ALERTS_PER_HOUR:
+            log.write(f"{_now()}  PAGEDIFF {name}: changed (alert budget reached - "
+                      "logged only, see the diff summary below)")
+            log.write("  " + summary.replace("\n", " | ")[:300])
+        else:
+            subject = f"🟠 [watchdog] CONTENT CHANGED: {name}"
+            body_text = (f"🟠 [watchdog] page content changed: {name} ({entry['url']})\n"
+                         f"{summary}\n\n"
+                         "If the page looks fine this was the new baseline; the next "
+                         "real change will alert again.")
+            canary.deliver_alerts(env, log, subject, body_text, dry_run)
+            store.data["alert_log"] = budget + [now]
+            confirmed.append(name)
+        entry["last_alert"] = now
         log.write(f"{_now()}  PAGEDIFF {name}: content changed "
                   f"({len(old_text)} -> {len(refetch_norm)} norm bytes)"
                   f"{' [alerts suppressed: dry run]' if dry_run else ''}")
@@ -209,7 +248,6 @@ def observe(checks, *, config, env, log, state_dir, dry_run, memory_ok=True):
         entry["checked"] = _now()
         entry["changes"] = int(entry.get("changes", 0)) + 1
         store.write_snapshot(name, refetch_norm)
-        confirmed.append(name)
 
     store.save()
     return confirmed

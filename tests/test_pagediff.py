@@ -19,6 +19,7 @@ import pagediff  # noqa: E402
 CACHED_HTML = """<!doctype html><html><head>
 <meta name="ti-site-data" content="eyJyIjoiMTowISJ9">
 <link rel="preload" data-smush-preload as="image" href="https://x.test/wp-content/smush-webp/hero.png.webp" fetchpriority="high" />
+<link rel='stylesheet' id='elementor-post-5-css' href='https://www.x.test/wp-content/uploads/elementor/css/post-5.css?ver=179572' />
 </head><body>
 <h1>Mallard Roofing</h1>
 <input type="hidden" id="_fluentform_4_fluentformnonce" name="_fluentform_4_fluentformnonce" value="5be9ccb7a2" />
@@ -31,6 +32,7 @@ CACHED_HTML = """<!doctype html><html><head>
 REGENERATED_HTML = CACHED_HTML.replace(
     'content="eyJyIjoiMTowISJ9"', 'content="eyJyIjoib3RoZXIhISJ9"').replace(
     '<link rel="preload" data-smush-preload as="image" href="https://x.test/wp-content/smush-webp/hero.png.webp" fetchpriority="high" />\n', "").replace(
+    "?ver=179572", "?ver=179590").replace(
     "value='/'", "value='/?nocache=999999999'").replace(
     '"previous_data_version":"1"', '"previous_data_version":"-1"').replace(
     '"previous_data_hash":"baf989017b80b7784978ce4af6d02515"', '"previous_data_hash":"no-data"').replace(
@@ -73,6 +75,14 @@ class TestNormalize(unittest.TestCase):
     def test_real_content_changes_survive_normalization(self):
         self.assertNotEqual(pagediff.sha(pagediff.normalize(CACHED_HTML)),
                             pagediff.sha(pagediff.normalize(REALLY_CHANGED_HTML)))
+
+    def test_asset_version_stamps_are_stripped(self):
+        """The 2026-11-28 alert flood: ?ver= churn on stylesheet links."""
+        self.assertNotIn("179572", pagediff.normalize(CACHED_HTML))
+        self.assertIn('post-5.css?ver=', pagediff.normalize(CACHED_HTML))
+        # an unrelated query parameter is left alone
+        kept = pagediff.normalize('<a href="https://x.test/page/?utm_source=t">x</a>')
+        self.assertIn("utm_source=t", kept)
 
 
 class TestSummarize(unittest.TestCase):
@@ -215,6 +225,56 @@ class TestObserve(unittest.TestCase):
         entry = store.data["pages"]["home"]
         self.assertEqual(entry["url"], "https://www.x.test/")
         self.assertEqual(entry["changes"], 1)
+
+    def test_cooldown_silences_repeat_alerts_for_a_page(self):
+        """A churning page must never flood the channel: after one alert,
+        further confirmed changes within the cooldown update silently."""
+        self._observe([make_check()])
+        self.fetch_bodies["https://www.x.test/"] = REALLY_CHANGED_HTML
+        self.assertEqual(self._observe([make_check(body=REALLY_CHANGED_HTML)]), ["home"])
+        body_v3 = REALLY_CHANGED_HTML.replace("other company", "third variant")
+        self.fetch_bodies["https://www.x.test/"] = body_v3
+        log = self._log()
+        confirmed = pagediff.observe([make_check(body=body_v3)], config=self.config,
+                                     env=self.env, log=log, state_dir=self.state_dir,
+                                     dry_run=False)
+        self.assertEqual(confirmed, [])                      # cooldown: no alert
+        self.assertEqual(len(self.alerts), 1)                # still just the one
+        self.assertTrue(any("cooldown" in line for line in log.lines))
+
+    def test_global_hourly_budget(self):
+        saved_cooldown, saved_cap = (pagediff.ALERT_COOLDOWN_SECONDS,
+                                     pagediff.MAX_ALERTS_PER_HOUR)
+        pagediff.ALERT_COOLDOWN_SECONDS, pagediff.MAX_ALERTS_PER_HOUR = 0, 2
+        try:
+            pages = [make_check(f"p{i}", url=f"https://www.x.test/p{i}")
+                     for i in (1, 2, 3)]
+            self._observe(pages)
+            for i in (1, 2, 3):
+                self.fetch_bodies[f"https://www.x.test/p{i}"] = \
+                    f"<h1>variant {i}</h1>" + CACHED_HTML
+            results = self._observe([make_check(f"p{i}",
+                                 body=f"<h1>variant {i}</h1>" + CACHED_HTML,
+                                 url=f"https://www.x.test/p{i}") for i in (1, 2, 3)])
+            self.assertEqual(results, ["p1", "p2"])          # p3 hits the budget
+            self.assertEqual(len(self.alerts), 2)
+        finally:
+            pagediff.ALERT_COOLDOWN_SECONDS, pagediff.MAX_ALERTS_PER_HOUR = \
+                saved_cooldown, saved_cap
+
+    def test_old_version_store_is_silently_rebaselined(self):
+        """Bumping STORE_VERSION (normalize rules changed) must never spam."""
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "pagediff.json").write_text(json.dumps(
+                {"version": 1, "pages": {"home": {"url": "u", "sha": "old",
+                                                  "norm_size": 5, "checked": "t"}}}),
+                encoding="utf-8")
+            confirmed = pagediff.observe([make_check()], config=self.config,
+                                         env=self.env, log=self._log(),
+                                         state_dir=Path(tmp), dry_run=False)
+            self.assertEqual(confirmed, [])                  # baseline, not alert
+            self.assertEqual(pagediff.Store(Path(tmp)).data["pages"]["home"]["sha"],
+                             pagediff.sha(pagediff.normalize(CACHED_HTML)))
 
 
 if __name__ == "__main__":

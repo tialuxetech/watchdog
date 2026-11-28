@@ -806,8 +806,8 @@ def run_once(args, env, config, targets=None, memory=None, active_names=None):
                           f"{'pinged' + (' (/fail)' if failed else '') if ok else 'FAILED: ' + detail}")
 
         if args.digest:
-            subject = (f"[watchdog] daily report - {len(failing)} failing"
-                       if failing else f"[watchdog] daily report - all {len(checks)} OK")
+            subject = (f"📊 [watchdog] daily report - {len(failing)} failing"
+                       if failing else f"📊 [watchdog] daily report - all {len(checks)} OK")
             body = digest_message(checks, state, checked_at)
             log.write(f"{now_utc()}  RESULT DIGEST  {len(failing)} failing, "
                       f"{len(passed)} OK")
@@ -820,7 +820,7 @@ def run_once(args, env, config, targets=None, memory=None, active_names=None):
             return 1 if failing else 0
 
         if new_downs:
-            subject = f"[watchdog] DOWN: {', '.join(new_downs)}"
+            subject = f"🔴 [watchdog] DOWN: {', '.join(new_downs)}"
             body = failure_message(
                 [(c["name"], c["target"], c["problems"]) for c in failing],
                 set(new_downs), passed, checked_at)
@@ -828,7 +828,7 @@ def run_once(args, env, config, targets=None, memory=None, active_names=None):
                       f"checks failing; DOWN alert for {', '.join(new_downs)}")
             deliver_alerts(env, log, subject, body, args.dry_run)
         elif recoveries:
-            subject = f"[watchdog] RECOVERED: {', '.join(recoveries)}"
+            subject = f"🟢 [watchdog] RECOVERED: {', '.join(recoveries)}"
             body = recovery_message(recoveries, checked_at)
             log.write(f"{now_utc()}  RESULT OK    all {len(checks)} checks passed; "
                       f"RECOVERY alert for {', '.join(recoveries)}")
@@ -955,7 +955,7 @@ def main(argv):
               f"telegram={'configured' if setting(env, 'TELEGRAM_BOT_TOKEN') and setting(env, 'TELEGRAM_CHAT_ID') else 'NOT configured'}, "
               f"email={'configured' if setting(env, 'SMTP_HOST') else 'NOT configured'}, "
               f"heartbeat={'configured' if setting(env, 'HEALTHCHECK_PING_URL') else 'not configured'}")
-        text = (f"[watchdog] test alert from {socket.gethostname()} at {now_utc()} - "
+        text = (f"🛠 [watchdog] test alert from {socket.gethostname()} at {now_utc()} - "
                 "alerting works. Nothing is wrong.")
         results = []
         token, chat_id = setting(env, "TELEGRAM_BOT_TOKEN"), setting(env, "TELEGRAM_CHAT_ID")
