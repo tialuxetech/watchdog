@@ -17,6 +17,10 @@
     "                      is not CSS, or has collapsed to under a quarter of the size first seen.",
     "forms                 true = a page also fails when a contact form it used to show is gone.",
     "targets               extra checks that are not pages; every_seconds sets each one's own speed.",
+    "pagediff.enabled     true = the same fetches are also diffed for silent content changes",
+    "                      (WP-Optimize timestamps, ti-site-data, nonces, referer echoes and",
+    "                      smush state are normalized away; a change alerts once after a",
+    "                      confirming re-fetch, then becomes the new baseline).",
     "consecutive_failures how many consecutive failing checks before one DOWN alert fires",
     "                      (a recovery alert fires on the first passing check afterwards).",
     "                      2 = immune to a single dropped run or one bad request.",
@@ -26,6 +30,9 @@
   "user_agent": "MallardWatchdog-Canary/1.1",
   "timeout_seconds": 10,
   "consecutive_failures": 2,
+  "pagediff": {
+    "enabled": true
+  },
   "site": {
     "sitemap": "https://www.mallardroofing.com/page-sitemap.xml",
     "every_seconds": 900,

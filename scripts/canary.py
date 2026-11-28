@@ -68,6 +68,12 @@ import zlib
 from email.message import EmailMessage
 from pathlib import Path
 
+try:
+    import pagediff  # same directory as this script
+except ImportError:  # e.g. imported as a module from elsewhere
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import pagediff
+
 REPO_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG = REPO_DIR / "config" / "canary-targets.json"
 DEFAULT_ENV_FILE = REPO_DIR / ".env"
@@ -761,6 +767,17 @@ def run_once(args, env, config, targets=None, memory=None, active_names=None):
             if check["problems"] or args.digest:
                 log_check(log, check)
 
+        # Content-change watch: same fetches, a second opinion on what came back.
+        if config.get("pagediff", {}).get("enabled", True) and not args.digest:
+            pagediff_dir = Path(args.pagediff_dir or
+                                setting(env, "PAGEDIFF_DIR", REPO_DIR / "state"))
+            try:
+                pagediff.observe(checks, config=config, env=env, log=log,
+                                 state_dir=pagediff_dir, dry_run=args.dry_run)
+            except Exception as err:  # noqa: BLE001 - never let pagediff kill the run
+                log.write(f"{now_utc()}  ERROR pagediff failed: "
+                          f"{type(err).__name__}: {err}")
+
         new_downs, recoveries = [], []
         for check in checks:
             if check["problems"]:
@@ -911,6 +928,9 @@ def parse_args(argv):
                         help=f"log file (default: $CANARY_LOG_FILE or {DEFAULT_LOG_FILE})")
     parser.add_argument("--state-file", type=Path, default=None,
                         help=f"state file (default: $CANARY_STATE_FILE or {DEFAULT_STATE_FILE})")
+    parser.add_argument("--pagediff-dir", type=Path, default=None,
+                        help="pagediff baselines dir (default: $PAGEDIFF_DIR or "
+                             f"{REPO_DIR / 'state'})")
     parser.add_argument("--loop", action="store_true",
                         help="stay resident; every --interval seconds the fast lane runs "
                              "and a few slower targets are added")
