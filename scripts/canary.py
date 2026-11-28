@@ -800,10 +800,10 @@ def run_once(args, env, config, targets=None, memory=None, active_names=None):
             if heartbeat:
                 # In loop mode this is purely an "I am alive" signal: /fail would
                 # alert on a single bad check, before the consecutive-failure rule has spoken.
-                ok, detail = ping_healthchecks(
-                    heartbeat, failed=bool(failing) and not args.loop)
+                failed = bool(failing) and not args.loop
+                ok, detail = ping_healthchecks(heartbeat, failed=failed)
                 log.write(f"{now_utc()}         heartbeat: "
-                          f"{'pinged' + (' (/fail)' if failing else '') if ok else 'FAILED: ' + detail}")
+                          f"{'pinged' + (' (/fail)' if failed else '') if ok else 'FAILED: ' + detail}")
 
         if args.digest:
             subject = (f"[watchdog] daily report - {len(failing)} failing"
