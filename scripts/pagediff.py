@@ -191,11 +191,11 @@ def observe(checks, *, config, env, log, state_dir, dry_run, memory_ok=True):
         digest = sha(norm)
         entry = store.page(name)
         entry["url"] = check["target"]["url"]
-        entry["checked"] = _now()
 
         if not entry["sha"]:
             # first sight: record the baseline, never alert
             entry["sha"], entry["norm_size"] = digest, len(norm)
+            entry["checked"] = _now()
             store.write_snapshot(name, norm)
             continue
 

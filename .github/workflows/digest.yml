@@ -1,0 +1,63 @@
+# Once a day: the full-site canary in --digest mode sends the 📊 daily report
+# through the alert channels, pings the HEALTHCHECK_DAILY_URL dead-man's switch
+# (an unpinged switch means the daily job itself died), and archives the run
+# log into actions-state/digest/ - which also keeps the repo active, so GitHub
+# never disables the scheduled workflows for inactivity.
+
+name: daily-digest
+
+on:
+  schedule:
+    - cron: "23 15 * * *" # 15:23 UTC = 09:23 US Central
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    name: daily report + heartbeat
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: send the daily digest
+        env:
+          CANARY_STATE_FILE: ${{ github.workspace }}/actions-state/digest/canary-state.json
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          HEALTHCHECK_DAILY_URL: ${{ secrets.HEALTHCHECK_DAILY_URL }}
+        run: python scripts/canary.py --digest --no-note --log "$RUNNER_TEMP/digest.log"
+
+      - name: archive the digest and commit it
+        if: always()
+        run: |
+          mkdir -p actions-state/digest
+          [ -f "$RUNNER_TEMP/digest.log" ] && cp "$RUNNER_TEMP/digest.log" \
+            actions-state/digest/last-digest.log
+          git config user.name "watchdog-bot"
+          git config user.email "watchdog-bot@users.noreply.github.com"
+          git add -A actions-state
+          if git diff --cached --quiet; then
+            echo "nothing archived this run"
+            exit 0
+          fi
+          git commit -m "state(digest): daily report $(date -u +%F) (exit=${{ job.status }})"
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase --autostash origin "${{ github.ref_name }}" && \
+               git push origin "HEAD:${{ github.ref_name }}"; then
+              ok=1
+              break
+            fi
+            sleep $((i * 5))
+          done
+          [ "$ok" = 1 ] || { echo "::error::could not push digest"; exit 1; }

@@ -10,7 +10,9 @@ when a stylesheet file it links is missing, is not CSS or has collapsed in
 size, or when a contact form it used to show is gone.
 
 It is deliberately standard-library-only so the SAME script runs in:
-  - GitHub Actions (watch workflow, every 5 min; daily canary)
+  - GitHub Actions (watch workflow every 30 min, from a second network vantage;
+    daily digest) - Actions runs use --no-note and a CANARY_STATE_FILE under
+    actions-state/, which the workflows commit back only when it changed
   - the Nodaroo container (python generic; --loop mode as an always-on checker)
   - any Windows/Linux box with Python 3 (manual runs)
 
@@ -491,8 +493,12 @@ class StateStore:
     def record_failure(self, name, threshold):
         """Count one failure. Returns True the moment the target goes 'down'."""
         entry = self.get(name)
+        if entry["status"] == "down":
+            return False  # already down: freeze the counter, so an ongoing
+                          # outage stops rewriting state (and Actions runs
+                          # stop committing the same outage over and over)
         entry["fails"] = int(entry.get("fails", 0)) + 1
-        if entry["status"] != "down" and entry["fails"] >= threshold:
+        if entry["fails"] >= threshold:
             entry["status"] = "down"
             entry["since"] = now_utc()
             self._save()
@@ -757,10 +763,11 @@ def run_once(args, env, config, targets=None, memory=None, active_names=None):
         if active_names is not None:
             state.prune(active_names)
         checks = run_checks(config, targets, memory, state)
-        for check in checks:
-            state.note_result(check["name"], not check["problems"],
-                              check["result"]["ms"], check["target"]["url"],
-                              check["target"].get("every", 60))
+        if not args.no_note:
+            for check in checks:
+                state.note_result(check["name"], not check["problems"],
+                                  check["result"]["ms"], check["target"]["url"],
+                                  check["target"].get("every", 60))
         # Quiet while all is well: a failing check gets a line, a passing one
         # only in the daily digest.
         for check in checks:
@@ -931,6 +938,10 @@ def parse_args(argv):
     parser.add_argument("--pagediff-dir", type=Path, default=None,
                         help="pagediff baselines dir (default: $PAGEDIFF_DIR or "
                              f"{REPO_DIR / 'state'})")
+    parser.add_argument("--no-note", action="store_true",
+                        help="skip per-run result notes (status-page data); state "
+                             "then changes only on down/up transitions - the "
+                             "GitHub Actions mode, so quiet runs commit nothing")
     parser.add_argument("--loop", action="store_true",
                         help="stay resident; every --interval seconds the fast lane runs "
                              "and a few slower targets are added")

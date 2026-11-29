@@ -1,0 +1,117 @@
+# Layer 3 of the watchdog: the same checks as the Nodaroo container, from
+# GitHub's network. The container is the fast always-on layer; this workflow is
+# the independent second opinion (different vendor, different IPs, immune to a
+# container reboot) plus the UptimeRobot forwarder.
+#
+# Secrets expected (repo Settings -> Secrets and variables -> Actions):
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID   alerts (absent = logged, not sent)
+#   HEALTHCHECK_PING_URL                   dead-man's switch for the canary job
+#   HEALTHCHECK_UR_URL                     dead-man's switch for the UR job
+#   UR_API_KEY                             UptimeRobot READ-ONLY API key
+#
+# State lives in actions-state/<job>/ (tracked in git). The canary only
+# changes it on down/up transitions, so a quiet run commits nothing and the
+# git log of this directory doubles as the incident history.
+
+name: watch
+
+on:
+  schedule:
+    - cron: "7,37 * * * *" # every 30 min, off the top-of-hour cron crunch
+  workflow_dispatch: {}
+
+permissions:
+  contents: write # the run commits its state back for the next one
+
+concurrency:
+  group: watch
+  cancel-in-progress: false # a slow run queues the next; checks are never dropped
+
+jobs:
+  canary:
+    name: whole-site canary + pagediff
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: run canary (all targets, sequential)
+        id: canary
+        env:
+          CANARY_STATE_FILE: ${{ github.workspace }}/actions-state/watch/canary-state.json
+          PAGEDIFF_DIR: ${{ github.workspace }}/actions-state/watch
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          HEALTHCHECK_PING_URL: ${{ secrets.HEALTHCHECK_PING_URL }}
+        run: |
+          set +e
+          python scripts/canary.py --no-note
+          code=$?
+          echo "exit=$code" >> "$GITHUB_OUTPUT"
+          exit $code
+
+      - name: commit state (quiet runs have no diff and end here)
+        if: always()
+        run: |
+          git config user.name "watchdog-bot"
+          git config user.email "watchdog-bot@users.noreply.github.com"
+          git add -A actions-state
+          if git diff --cached --quiet; then
+            echo "quiet run - state unchanged, nothing to commit"
+            exit 0
+          fi
+          git commit -m "state(watch): canary exit=${{ steps.canary.outputs.exit }} at $(date -u +%FT%TZ)"
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase --autostash origin "${{ github.ref_name }}" && \
+               git push origin "HEAD:${{ github.ref_name }}"; then
+              ok=1
+              break
+            fi
+            sleep $((i * 5))
+          done
+          [ "$ok" = 1 ] || { echo "::error::could not push state"; exit 1; }
+
+  uptimerobot:
+    name: watch UptimeRobot (the primary layer)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: forward UR down events + notice UR staleness
+        env:
+          UR_API_KEY: ${{ secrets.UR_API_KEY }}
+          UR_STATE_FILE: ${{ github.workspace }}/actions-state/ur/state.json
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          HEALTHCHECK_UR_URL: ${{ secrets.HEALTHCHECK_UR_URL }}
+        run: python scripts/ur_watch.py
+
+      - name: commit UR state (only transitions change it)
+        if: always()
+        run: |
+          git config user.name "watchdog-bot"
+          git config user.email "watchdog-bot@users.noreply.github.com"
+          git add -A actions-state/ur
+          if git diff --cached --quiet; then
+            echo "quiet run - state unchanged, nothing to commit"
+            exit 0
+          fi
+          git commit -m "state(ur): transition at $(date -u +%FT%TZ)"
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase --autostash origin "${{ github.ref_name }}" && \
+               git push origin "HEAD:${{ github.ref_name }}"; then
+              ok=1
+              break
+            fi
+            sleep $((i * 5))
+          done
+          [ "$ok" = 1 ] || { echo "::error::could not push state"; exit 1; }
