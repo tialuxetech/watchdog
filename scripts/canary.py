@@ -140,6 +140,27 @@ def load_config(path):
     return config
 
 
+def apply_env_overrides(config, env):
+    """Vantage knobs from the environment (unset = behave normally).
+
+    CANARY_STYLESHEETS=0      drop the stylesheet-file rules. GitHub's runner
+                              IPs get HTTP 404s for the site's Elementor CSS
+                              files (measured 2026-11-29: 16/48 checks failed
+                              from Azure on files the container fetches fine),
+                              so the Actions runs check pages only.
+    CANARY_TIMEOUT_SECONDS    per-request limit override (Actions uses 20 -
+                              the Azure route to the site is slower than the
+                              container's Stockholm one).
+    PAGEDIFF_ENABLED=0        turn the content-diff layer off (read in
+                              run_once; Actions keeps it on).
+    """
+    if setting(env, "CANARY_STYLESHEETS", "1") == "0" and config.get("site"):
+        config["site"]["stylesheets"] = False
+    timeout = setting(env, "CANARY_TIMEOUT_SECONDS")
+    if timeout.isdigit():
+        config["timeout_seconds"] = int(timeout)
+
+
 def plan_targets(config, page_urls, fast_every):
     """The full target list: fast-lane pages first, then every other page, then
     the extra targets. Each target carries "every" (seconds between checks)."""
@@ -775,7 +796,8 @@ def run_once(args, env, config, targets=None, memory=None, active_names=None):
                 log_check(log, check)
 
         # Content-change watch: same fetches, a second opinion on what came back.
-        if config.get("pagediff", {}).get("enabled", True) and not args.digest:
+        if (config.get("pagediff", {}).get("enabled", True)
+                and setting(env, "PAGEDIFF_ENABLED", "1") != "0" and not args.digest):
             pagediff_dir = Path(args.pagediff_dir or
                                 setting(env, "PAGEDIFF_DIR", REPO_DIR / "state"))
             try:
@@ -898,6 +920,7 @@ def run_forever(args, env):
     while True:
         try:
             config = load_config(args.config)
+            apply_env_overrides(config, env)
             pages = page_list(config, pages)
             targets = plan_targets(config, pages[1] if pages else [], interval)
             if not seeded:
@@ -993,6 +1016,7 @@ def main(argv):
 
     try:
         config = load_config(args.config)
+        apply_env_overrides(config, env)
         pages = page_list(config)
         targets = plan_targets(config, pages[1] if pages else [], args.interval)
     except (OSError, ValueError) as err:

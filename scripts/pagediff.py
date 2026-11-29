@@ -36,7 +36,7 @@ from pathlib import Path
 
 SNAP_DIR_NAME = "snapshots"
 STORE_NAME = "pagediff.json"
-STORE_VERSION = 2                 # bump when normalize() changes meaning: old baselines
+STORE_VERSION = 3                 # bump when normalize() changes meaning: old baselines
                                   # (sha computed under different rules) are silently rebuilt
 MIN_BODY_BYTES = 200              # below this a body is an error page, not content
 MAX_SNAPSHOT_BYTES = 2 * 1024 * 1024
@@ -70,6 +70,12 @@ VOLATILE = [
     # files themselves are guarded by the canary's stylesheet rules.
     # (href comes in both quote styles on the live site.)
     (re.compile(r'((?:href|src)=["\'][^"\']*\.(?:css|js)\?ver=)[0-9a-fA-F]+'), r"\1"),
+    # FileBird gallery's inline <style> block appears on some responses and
+    # not others - measured 2026-11-29 from GitHub's runners: ~half the pages
+    # gained this exact ~1 KB static block between two runs 11 min apart. Its
+    # content never varies, so it carries no signal.
+    (re.compile(r'<style id=["\']filebird-block-filebird-gallery-style-inline-css'
+                r'["\']>.*?</style>\s*', re.DOTALL), ""),
 ]
 
 

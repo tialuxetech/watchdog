@@ -566,6 +566,36 @@ class TestEndToEnd(unittest.TestCase):
         self.assertLess(len(urllib.parse.quote(text)), 4000)
 
 
+class TestEnvOverrides(unittest.TestCase):
+    """The vantage knobs (CANARY_STYLESHEETS / CANARY_TIMEOUT_SECONDS)."""
+
+    def test_stylesheets_can_be_disabled(self):
+        config = {"site": {"stylesheets": True, "markers": ["x"]}}
+        canary.apply_env_overrides(config, {"CANARY_STYLESHEETS": "0"})
+        self.assertFalse(config["site"]["stylesheets"])
+        self.assertEqual(config["site"]["markers"], ["x"])
+
+    def test_stylesheets_kept_without_the_knob(self):
+        config = {"site": {"stylesheets": True}}
+        canary.apply_env_overrides(config, {})
+        self.assertTrue(config["site"]["stylesheets"])
+
+    def test_timeout_override(self):
+        config = {"timeout_seconds": 10}
+        canary.apply_env_overrides(config, {"CANARY_TIMEOUT_SECONDS": "20"})
+        self.assertEqual(config["timeout_seconds"], 20)
+
+    def test_bad_timeout_ignored(self):
+        config = {"timeout_seconds": 10}
+        canary.apply_env_overrides(config, {"CANARY_TIMEOUT_SECONDS": "abc"})
+        self.assertEqual(config["timeout_seconds"], 10)
+
+    def test_no_site_key_is_harmless(self):
+        config = {"targets": [{"name": "t", "url": "u"}]}
+        canary.apply_env_overrides(config, {"CANARY_STYLESHEETS": "0"})
+        self.assertEqual(config["targets"][0]["url"], "u")
+
+
 class TestEnvFile(unittest.TestCase):
     def test_parsing(self):
         with tempfile.TemporaryDirectory() as tmp:

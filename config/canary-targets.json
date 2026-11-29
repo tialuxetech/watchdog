@@ -27,7 +27,15 @@
     "                      (a recovery alert fires on the first passing check afterwards).",
     "                      2 = immune to a single dropped run or one bad request.",
     "timeout_seconds       per-request limit. Checks run one at a time, so a struggling site only",
-    "                      ever sees one request from the checker."
+    "                      ever sees one request from the checker.",
+    "",
+    "Environment vantage knobs (set per environment; unset = full checks):",
+    "  CANARY_STYLESHEETS=0      skip stylesheet-file rules. GitHub's runner IPs get HTTP 404s",
+    "                            for the site's Elementor CSS files (measured 2026-11-29), so the",
+    "                            Actions workflows run with this; the Nodaroo container keeps them.",
+    "  CANARY_TIMEOUT_SECONDS    per-request limit override (Actions uses 20; the Azure route is",
+    "                            slower than the container's Stockholm one).",
+    "  PAGEDIFF_ENABLED=0        turn the content-diff layer off (Actions keeps it on)."
   ],
   "user_agent": "MallardWatchdog-Canary/1.1",
   "timeout_seconds": 10,

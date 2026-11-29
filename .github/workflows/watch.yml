@@ -31,7 +31,7 @@ jobs:
   canary:
     name: whole-site canary + pagediff
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -43,6 +43,12 @@ jobs:
         env:
           CANARY_STATE_FILE: ${{ github.workspace }}/actions-state/watch/canary-state.json
           PAGEDIFF_DIR: ${{ github.workspace }}/actions-state/watch
+          # measured 2026-11-29 from Azure runners: Flywheel 404s the site's
+          # Elementor CSS files for datacenter IPs (the container fetches the
+          # same files fine), so stylesheet rules stay the container's job;
+          # the route is also slower, hence the larger timeout
+          CANARY_STYLESHEETS: "0"
+          CANARY_TIMEOUT_SECONDS: "20"
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           HEALTHCHECK_PING_URL: ${{ secrets.HEALTHCHECK_PING_URL }}
@@ -80,7 +86,7 @@ jobs:
   uptimerobot:
     name: watch UptimeRobot (the primary layer)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -22,7 +22,7 @@ jobs:
   digest:
     name: daily report + heartbeat
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,6 +32,10 @@ jobs:
       - name: send the daily digest
         env:
           CANARY_STATE_FILE: ${{ github.workspace }}/actions-state/digest/canary-state.json
+          # same vantage knobs as watch.yml: no stylesheet rules and a larger
+          # timeout from GitHub's runner IPs
+          CANARY_STYLESHEETS: "0"
+          CANARY_TIMEOUT_SECONDS: "20"
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           HEALTHCHECK_DAILY_URL: ${{ secrets.HEALTHCHECK_DAILY_URL }}

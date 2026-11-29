@@ -84,6 +84,22 @@ class TestNormalize(unittest.TestCase):
         kept = pagediff.normalize('<a href="https://x.test/page/?utm_source=t">x</a>')
         self.assertIn("utm_source=t", kept)
 
+    def test_filebird_inline_style_block_is_stripped(self):
+        """The 2026-11-29 Actions finding: FileBird's static inline <style>
+        appears on some responses and not others (~1 KB on ~half the pages)."""
+        block = ('<style id="filebird-block-filebird-gallery-style-inline-css">'
+                 'ul.filebird-block-filebird-gallery{margin:auto!important}'
+                 '</style>\n')
+        base = "<html>\n<head>\n<link rel=\"one\">\n</head>\n<body>content</body></html>"
+        with_block = base.replace('<link rel="one">\n', '<link rel="one">\n' + block)
+        self.assertEqual(pagediff.sha(pagediff.normalize(base)),
+                         pagediff.sha(pagediff.normalize(with_block)))
+        # single-quoted id is stripped too; real content survives
+        gone = pagediff.normalize("<html>\n" + block.replace('id="', "id='")
+                                  + "kept\n</html>")
+        self.assertNotIn("filebird", gone)
+        self.assertIn("kept", gone)
+
 
 class TestSummarize(unittest.TestCase):
     def test_counts_and_samples(self):
