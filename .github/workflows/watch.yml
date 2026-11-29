@@ -58,7 +58,9 @@ jobs:
         run: |
           git config user.name "watchdog-bot"
           git config user.email "watchdog-bot@users.noreply.github.com"
-          git add -A actions-state
+          # a run can genuinely write nothing (first quiet run) - the pathspec
+          # must not fail the job when actions-state/ does not exist yet
+          git add -A actions-state 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "quiet run - state unchanged, nothing to commit"
             exit 0
@@ -99,7 +101,8 @@ jobs:
         run: |
           git config user.name "watchdog-bot"
           git config user.email "watchdog-bot@users.noreply.github.com"
-          git add -A actions-state/ur
+          # no UR_API_KEY yet -> the watcher writes no state dir; never fail on that
+          git add -A actions-state/ur 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "quiet run - state unchanged, nothing to commit"
             exit 0
