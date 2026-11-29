@@ -21,6 +21,8 @@
     "                      (WP-Optimize timestamps, ti-site-data, nonces, referer echoes and",
     "                      smush state are normalized away; a change alerts once after a",
     "                      confirming re-fetch, then becomes the new baseline).",
+    "groups                how the status page organizes the non-key pages into collapsible",
+    "                      sections; anything unlisted lands in \"Other pages\". Edit freely.",
     "consecutive_failures how many consecutive failing checks before one DOWN alert fires",
     "                      (a recovery alert fires on the first passing check afterwards).",
     "                      2 = immune to a single dropped run or one bad request.",
@@ -32,6 +34,30 @@
   "consecutive_failures": 2,
   "pagediff": {
     "enabled": true
+  },
+  "groups": {
+    "Services & locations": [
+      "/edmond-commercial-roofing-service/", "/edmond-roof-replacement-service/",
+      "/oklahoma-city-gutter-installation-service/", "/oklahoma-city-hail-wind-storm-damage-service/",
+      "/oklahoma-city-water-damage-service/", "/oklahoma-city-roof-replacement-service/",
+      "/oklahoma-city-commercial-roofing-service/", "/oklahoma-city-roof-repair-service/",
+      "/moore-roof-repair-service/", "/norman-roof-repair-service/", "/mustang-roof-repair-service/",
+      "/edmond-roof-repair-service/", "/yukon-roof-repair-service/", "/midwest-roof-repair-service/",
+      "/chickasha-roof-repair-service/", "/shawnee-roof-repair-service/",
+      "/gutter-installation/", "/water-damage/", "/hail-wind-storm-damage/",
+      "/commercial-roofing/", "/roof-replacement/", "/roof-repair/", "/services/",
+      "/locations/", "/fort-smith/", "/oklahoma-city-ok/"
+    ],
+    "Content": [
+      "/case-studies/", "/blog/", "/after-the-storm/", "/mallard-nest/",
+      "/bet-on-yourself/", "/rejuvaroof-partnership/", "/mallard-roofing-fortified-roof/"
+    ],
+    "Company": [
+      "/faq/", "/jobs/", "/our-team/", "/projects/", "/finance/", "/about-us/", "/referral/"
+    ],
+    "Legal & misc": [
+      "/privacy-policy/", "/terms-conditions/"
+    ]
   },
   "site": {
     "sitemap": "https://www.mallardroofing.com/page-sitemap.xml",
