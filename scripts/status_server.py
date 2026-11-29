@@ -21,6 +21,7 @@ Rendering-cost notes (this page was measured draggy once - do not regress):
   - the JS poller patches per row (usually just a timestamp), never the page.
 """
 
+import gzip
 import html
 import json
 import os
@@ -793,6 +794,12 @@ class Handler(BaseHTTPRequestHandler):
             body = b"not found"
             self.send_response(404)
             self.send_header("Content-Type", "text/plain")
+        # The route to the node can be slow; the JSON alone is ~240 KB raw and
+        # compresses ~90%. Every browser sends Accept-Encoding: gzip.
+        accepts_gzip = "gzip" in (self.headers.get("Accept-Encoding") or "").lower()
+        if accepts_gzip and len(body) > 512:
+            body = gzip.compress(body, compresslevel=6)
+            self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
