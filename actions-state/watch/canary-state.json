@@ -465,7 +465,7 @@
    "status": "up"
   },
   "after-the-storm": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -500,7 +500,7 @@
    "status": "up"
   },
   "edmond-commercial-roofing-service": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -535,7 +535,7 @@
    "status": "up"
   },
   "gutter-installation": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -545,9 +545,9 @@
    "status": "up"
   },
   "home": {
-   "fails": 2,
-   "since": "2026-11-29T23:02:30Z",
-   "status": "down"
+   "fails": 0,
+   "since": "2026-11-29T23:08:58Z",
+   "status": "up"
   },
   "jobs": {
    "fails": 0,
@@ -560,7 +560,7 @@
    "status": "up"
   },
   "mallard-nest": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -575,7 +575,7 @@
    "status": "up"
   },
   "moore-roof-repair-service": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -585,9 +585,9 @@
    "status": "up"
   },
   "norman-roof-repair-service": {
-   "fails": 2,
-   "since": "2026-11-29T23:02:30Z",
-   "status": "down"
+   "fails": 0,
+   "since": "2026-11-29T23:08:58Z",
+   "status": "up"
   },
   "oklahoma-city-commercial-roofing-service": {
    "fails": 0,
@@ -610,7 +610,7 @@
    "status": "up"
   },
   "oklahoma-city-roof-repair-service": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -620,7 +620,7 @@
    "status": "up"
   },
   "oklahoma-city-water-damage-service": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -635,7 +635,7 @@
    "status": "up"
   },
   "projects": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -645,12 +645,12 @@
    "status": "up"
   },
   "rejuvaroof-partnership": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
   "roof-quote-in-30-seconds": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -660,7 +660,7 @@
    "status": "up"
   },
   "roof-replacement": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -670,17 +670,17 @@
    "status": "up"
   },
   "shawnee-roof-repair-service": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
   "terms-conditions": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
   "water-damage": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },

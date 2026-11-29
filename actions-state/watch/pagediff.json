@@ -1,358 +1,342 @@
 {
- "alert_log": [
-  1795993343.1307328,
-  1795993343.1716743,
-  1795993349.394911,
-  1795993349.4351618,
-  1795993349.4915538,
-  1795993349.5836036,
-  1795993349.621505,
-  1795993349.6633897,
-  1795993349.6976495,
-  1795993349.7492719
- ],
+ "alert_log": [],
  "pages": {
   "24-7-emergency-roof-repair": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:23Z",
-   "last_alert": 1795993343.1716743,
-   "norm_size": 209307,
-   "sha": "2b4573c58e2bc30cacdcb9a9843a228574c6fe1efeeeddbe9a5da4012e6c9f14",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 207854,
+   "sha": "51d68e211b279d3768ebe0eaa8e1f5e545bbd6b155a41d0d766c83a7ddddc7ef",
    "url": "https://www.mallardroofing.com/24-7-emergency-roof-repair/"
   },
   "about-us": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 172206,
-   "sha": "18ac4aae10a28f57a185b63beb926cb12e07567f82d7617b3755507218188bfd",
+   "sha": "9c7b1c0f65da7273d5c1a3a4ab906612cb0f3093d42208d138f076a2095bdbe2",
    "url": "https://www.mallardroofing.com/about-us/"
   },
   "after-the-storm": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 288935,
-   "sha": "ce34504c02bae548f2a7d599b2b7caa424456a284e9a30f94a1540e810b21cdd",
+   "sha": "f3eb27f02ace914959eef303fbfa88793c9c4ee6b5ff24da66335f44e14a8444",
    "url": "https://www.mallardroofing.com/after-the-storm/"
   },
   "bet-on-yourself": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:30Z",
-   "last_alert": 1795993350.0742166,
-   "norm_size": 139657,
-   "sha": "6c7b8dc53598ca1ec45f896782beff88439abffcd52a20baeb2db0fd2809f8f5",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 138204,
+   "sha": "156b81b3e64fe912884998b2e38d5350ddc51e888096a942b581eeb88e0bedda",
    "url": "https://www.mallardroofing.com/bet-on-yourself/"
   },
   "blog": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 124813,
    "sha": "e696225f7b9a2c1547f74f4a08920dc136882dd1ce23b09550f589719a056e0a",
    "url": "https://www.mallardroofing.com/blog/"
   },
   "case-studies": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 151390,
    "sha": "079a7b50bf735f795cb9dbc2adc1aee058f86f217d7b54a315a5e7a68bdadb70",
    "url": "https://www.mallardroofing.com/case-studies/"
   },
   "chickasha-roof-repair-service": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:30Z",
-   "last_alert": 1795993350.1243808,
-   "norm_size": 199864,
-   "sha": "86ff82b72b8c256f8effa7e48354e4888da26bbff49b13fa7c7eebc95d8ac82a",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 198411,
+   "sha": "e55eb30269f35185aef41393c9f4d39797526ce3fb593cd8f073e504baa3644c",
    "url": "https://www.mallardroofing.com/chickasha-roof-repair-service/"
   },
   "commercial-roofing": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:29Z",
-   "last_alert": 1795993349.7921236,
-   "norm_size": 211777,
-   "sha": "825434dc85a7b50508602b0593a04365eb55e13475c34b963c836bf49373dad3",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 210324,
+   "sha": "6733f5f190a49a5c0fe3040f5c80206b749b16d7216f9b6f47b3a3707eec2e45",
    "url": "https://www.mallardroofing.com/commercial-roofing/"
   },
   "contact": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 117457,
    "sha": "c94409a719ea2322f6b760f17df42baec277943484d6976e5c234e5d2ff469ea",
    "url": "https://www.mallardroofing.com/contact/"
   },
   "edmond-commercial-roofing-service": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 198960,
-   "sha": "efc78c68c7228eef0e9a2d58ce72f51870d1e82f35d1921154797525bf037e1e",
+   "sha": "8112ea704c9e8a2865d2e509b226c42708139cf8e517995b342913e8c9d086c3",
    "url": "https://www.mallardroofing.com/edmond-commercial-roofing-service/"
   },
   "edmond-roof-repair-service": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 198518,
-   "sha": "2d61aba3ae2b2b6831fa268be27671a683c95b777020309327fc405e5d4a4863",
+   "sha": "09a1b39e7f108e8374cbfead24ea309e259f36f4cde7865b0677f004c4406388",
    "url": "https://www.mallardroofing.com/edmond-roof-repair-service/"
   },
   "edmond-roof-replacement-service": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:29Z",
-   "last_alert": 1795993349.394911,
-   "norm_size": 200342,
-   "sha": "1102ffa68936d434e1337cfb8c0a2a8ce03c7211d691284902af2d5d62988c11",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 198889,
+   "sha": "73b1b3a48520f66f3f70689d9dd1c2140fb85a37218810290acbfea4c7a3609c",
    "url": "https://www.mallardroofing.com/edmond-roof-replacement-service/"
   },
   "faq": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:29Z",
-   "last_alert": 1795993349.621505,
-   "norm_size": 119111,
-   "sha": "79524c820d623756bffbbfb0f9e79e7120bdeb7bbef37c46e37d15ed5d5ef846",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 117658,
+   "sha": "266040f5f36b80ba1e6790c785119c80f139bc0c7e3697fad1c13c5355d9cbd6",
    "url": "https://www.mallardroofing.com/faq/"
   },
   "finance": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:29Z",
-   "last_alert": 1795993349.9239717,
-   "norm_size": 134840,
-   "sha": "7de0771b70c57d81bd5f3753506f367c82083d06706d6ee81aaade0214ea3bc0",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 133387,
+   "sha": "23c9a7c3450851859465c8ab6e676ed8c52f1c7fcbc20468472db8645ff2e705",
    "url": "https://www.mallardroofing.com/finance/"
   },
   "fort-smith": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:29Z",
-   "last_alert": 1795993349.8718216,
-   "norm_size": 221599,
-   "sha": "3f8ff803491d4c9623d9bbc47a8a147523d28fd997e89a7887c6045d9013a6fd",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 220146,
+   "sha": "ba0627fca550da8b9a48510a2d39992314dd58a84523e21f61ec0be6f6136763",
    "url": "https://www.mallardroofing.com/fort-smith/"
   },
   "free-roof-inspection": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:23Z",
-   "last_alert": 1795993343.1307328,
-   "norm_size": 209346,
-   "sha": "53a17944daffa0dc00335f9eca8d3177b8c184e39a4bda898bf6a338aab73133",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 207893,
+   "sha": "1945eea1644ec22d0887a436c6b2f59044430fc4181361d97eab2587b1efb828",
    "url": "https://www.mallardroofing.com/free-roof-inspection/"
   },
   "gutter-installation": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 209211,
-   "sha": "74218595f975ac54799fcace4381ef99edef92b535e98dd3fcbe5eb6ac69b2ff",
+   "sha": "862326b1df72260f988894f58e91f8ba47a6a6b70c678abcd6291b8e9ce70bc5",
    "url": "https://www.mallardroofing.com/gutter-installation/"
   },
   "hail-wind-storm-damage": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:29Z",
-   "last_alert": 1795993349.7492719,
-   "norm_size": 212437,
-   "sha": "b265cb8380b5ad7397ccfe5675af1e4428411a8db1f160da3c122c3cb1b8cfe9",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 210984,
+   "sha": "9dc09d1717ee8bbe7811812f62e00c953dff228a28719fe330d972aafc5cbef8",
    "url": "https://www.mallardroofing.com/hail-wind-storm-damage/"
   },
+  "home": {
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 237558,
+   "sha": "dab5e5d45ce50922be8117b2a6248b2397f858b67b863b39d5dcdc9ab8035077",
+   "url": "https://www.mallardroofing.com/"
+  },
   "jobs": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:29Z",
-   "last_alert": 1795993349.6633897,
-   "norm_size": 127826,
-   "sha": "f1e042cc313769bcd67746a2f6e0b5cdcf0610b976f59495ac7176da36eee75c",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 126373,
+   "sha": "a10e0275f4e69353d3ece87c3bf1010cdc392f5104b3a67d749bc9fe5d451b9f",
    "url": "https://www.mallardroofing.com/jobs/"
   },
   "locations": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 123777,
    "sha": "e594abc158c71f05561a9a5eecaeb11ca5565c768578094b0b8918ac5a07ff02",
    "url": "https://www.mallardroofing.com/locations/"
   },
   "mallard-nest": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 149517,
    "sha": "6d853d4d2b236f63e8cfec228a5cbde11f94162de3f70ade7492cf8326653836",
    "url": "https://www.mallardroofing.com/mallard-nest/"
   },
   "mallard-roofing-fortified-roof": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 245752,
    "sha": "09a93da995b2087446dbc1a9686b90d6a60784a47fd37d01cc58c1842b261cb4",
    "url": "https://www.mallardroofing.com/mallard-roofing-fortified-roof/"
   },
   "midwest-roof-repair-service": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:29Z",
-   "last_alert": 1795993349.5836036,
-   "norm_size": 199639,
-   "sha": "703d36f25e2f9b9a76a5bb202334c35c58c3e77462fe1fe0992a7cd40620ce5e",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 198186,
+   "sha": "0d131ca46d05d5bfd0b8ce5360fb2ebef45706f0be7a9f17b9b05417327e72a7",
    "url": "https://www.mallardroofing.com/midwest-roof-repair-service/"
   },
   "moore-roof-repair-service": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 198336,
-   "sha": "ce50e01b86ba8b03a09d0fff5a702d6bb826220730802f7204192149df18b2ff",
+   "sha": "fa8e182d5a9bb0d82a963cbb1c6a251e9e31b7a439866edd464973167da487aa",
    "url": "https://www.mallardroofing.com/moore-roof-repair-service/"
   },
   "mustang-roof-repair-service": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 198337,
-   "sha": "9d1e50a5ddbebf5737b796329cda3614857d71d3a91a977bc2dc6c78fdfab165",
+   "sha": "b276931882c503dd15e0489d1f4bc68cb87d3b5993f699a496beafddf2d0eb34",
    "url": "https://www.mallardroofing.com/mustang-roof-repair-service/"
+  },
+  "norman-roof-repair-service": {
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 198355,
+   "sha": "5aedff06150974a00215102fe528886e807db5ed5d8517a23b7e303255d47100",
+   "url": "https://www.mallardroofing.com/norman-roof-repair-service/"
   },
   "oklahoma-city-commercial-roofing-service": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 199114,
-   "sha": "e530d1f34f525acbdbd205265e858bbf729b83dde64aa2588e5810bf5e620239",
+   "sha": "4d7775c9c11ba607f4fbaae65af6be18810394ed20b99fce43bb773d33e25d3a",
    "url": "https://www.mallardroofing.com/oklahoma-city-commercial-roofing-service/"
   },
   "oklahoma-city-gutter-installation-service": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:29Z",
-   "last_alert": 1795993349.4351618,
-   "norm_size": 199649,
-   "sha": "6c360101f18f4dbd5ad5539d7a27014b08e200168681a3f8f6d6771a899c79a1",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 198196,
+   "sha": "3daaf55a086416d6e9fed4e353dd63e458d5dc851062265d482fe3944f4e10a6",
    "url": "https://www.mallardroofing.com/oklahoma-city-gutter-installation-service/"
   },
   "oklahoma-city-hail-wind-storm-damage-service": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 199989,
-   "sha": "c9db43e92fb9041518c637a02ede5c90a4ead36264283fbd4f4715afb2969b2a",
+   "sha": "6a429886105c1e4cbbc6b71e851aa2893f7ec46c3b55670ff6e156c85a565fed",
    "url": "https://www.mallardroofing.com/oklahoma-city-hail-wind-storm-damage-service/"
   },
   "oklahoma-city-ok": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 220514,
-   "sha": "e4bd478e09d11b62a1bb97fc43feee8e0092d9f1847de901ea51c76b63dd45b3",
+   "sha": "8b418f4354f35d0abfcee5ae194503c74791886ea5fd91f4422bc85ca5963e51",
    "url": "https://www.mallardroofing.com/oklahoma-city-ok/"
   },
   "oklahoma-city-roof-repair-service": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 198350,
-   "sha": "9bacd8f3816af725bafabf185215768aad77d9c437d43e035349f61cb2f2ae01",
+   "sha": "15fca3ddda4a0b09792c5db67c3c442e295c2dafc2ada91d29c67d0b3d21bb43",
    "url": "https://www.mallardroofing.com/oklahoma-city-roof-repair-service/"
   },
   "oklahoma-city-roof-replacement-service": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:29Z",
-   "last_alert": 1795993349.4915538,
-   "norm_size": 200451,
-   "sha": "61c151a886b9584f8f1e5215718d84a416ac37d872d6e90bb14d1809e894441a",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 198998,
+   "sha": "d2b9d2b1cc7d70eb08437ab683adff1c8e2744138fd7d0123de8408451fb94cc",
    "url": "https://www.mallardroofing.com/oklahoma-city-roof-replacement-service/"
   },
   "oklahoma-city-water-damage-service": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 201704,
-   "sha": "73adf4bef5fb61ab31847972a14cee585a3c7f6fb89a41f5dbede9414e3e1082",
+   "sha": "6b54cf8b5dd83f5b3876f67896cb3f82abcd162cbe677175e711e65f264128a9",
    "url": "https://www.mallardroofing.com/oklahoma-city-water-damage-service/"
   },
   "our-team": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:29Z",
-   "last_alert": 1795993349.6976495,
-   "norm_size": 124816,
-   "sha": "e8398d9b163cb2ec60964015fff49a328b2fe80fe90239665080dbab9605d3cf",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 123363,
+   "sha": "e9b59e71fc6a2bfbe69c1f3d432615f02ba8ef903079815a0f563fd66f597f3d",
    "url": "https://www.mallardroofing.com/our-team/"
   },
   "privacy-policy": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:30Z",
-   "last_alert": 1795993350.0347924,
-   "norm_size": 103958,
-   "sha": "69e48534f60588c7757f9746166d94ec6d9a63031c9740b5d3847a6318d3679a",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 102505,
+   "sha": "1e1af4b99e08cba69bb6f34037eb7c19e48ff86ad174f663240b303fb01bd02c",
    "url": "https://www.mallardroofing.com/privacy-policy/"
   },
   "projects": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 299729,
    "sha": "9b95653030d985a888a56a3a1f2b95d467615140ea3c2562f902f22d3740e494",
    "url": "https://www.mallardroofing.com/projects/"
   },
   "referral": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:30Z",
-   "last_alert": 1795993350.1603222,
-   "norm_size": 44003,
-   "sha": "f414e1f29268342246d3d92571f4c34210697ccc936882e28551fe3b94b15b03",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 42550,
+   "sha": "09297d4170f1da3dc958ca37957347b2c058b0f2f67464f64a3306eb850eff21",
    "url": "https://www.mallardroofing.com/referral/"
   },
   "rejuvaroof-partnership": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 88542,
    "sha": "ca3e831c74a506c2757b7945ef2551aee5737e6823fc35eba166dcfd0f8939ad",
    "url": "https://www.mallardroofing.com/rejuvaroof-partnership/"
   },
   "roof-quote-in-30-seconds": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 87926,
    "sha": "174c6ca1164fb6dba90a56a8670abb646b136a68c72c55477360370573cffa67",
    "url": "https://www.mallardroofing.com/roof-quote-in-30-seconds/"
   },
   "roof-repair": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:29Z",
-   "last_alert": 1795993349.976901,
-   "norm_size": 210815,
-   "sha": "63a689f8bf3afe116832e6207921fea18a0f6ab1651896998e8ba16b34c33a77",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 209362,
+   "sha": "2c23d5000119c043344b44a0f12a997137d5710f1b5b1ccfe14c05f680f66791",
    "url": "https://www.mallardroofing.com/roof-repair/"
   },
   "roof-replacement": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 210104,
-   "sha": "26d6a2fff9c250fc206e8c1129a6085d5405af63fd4f1a5ba2dc30579b8269ed",
+   "sha": "a78b7610892bdd19eb50a525e2082a6dc52221fdf0aec039184bcf4dea71072e",
    "url": "https://www.mallardroofing.com/roof-replacement/"
   },
   "services": {
-   "changes": 1,
-   "checked": "2026-11-29T23:02:29Z",
-   "last_alert": 1795993349.8270125,
-   "norm_size": 121322,
-   "sha": "09d22192e424d65c2163c14edcefd15427524384aa6b8ad3bd41a92e04697699",
+   "changes": 0,
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 119869,
+   "sha": "4c68d88b7af8690ca3b94f9170b07cfe1147c1e2088dcad347ba9b6e8dcbc758",
    "url": "https://www.mallardroofing.com/services/"
   },
   "shawnee-roof-repair-service": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 198424,
-   "sha": "60b1553d3b70e17590ff52d09efc3a3c5eba16dc3138a2c0d5caa7660b9c9446",
+   "sha": "5955495a2cfcba347882eaef1cd7d879f25a82dd51322dba9bbb4ceddcc958a4",
    "url": "https://www.mallardroofing.com/shawnee-roof-repair-service/"
   },
   "terms-conditions": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 97667,
    "sha": "d961152d18adab97cb2551901bed3d2b992dbfa9b8e12999f8e6e1fa12e4e563",
    "url": "https://www.mallardroofing.com/terms-conditions/"
   },
   "water-damage": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 212674,
-   "sha": "24877b6ae35bdad823fd487eb98ff15b11d50a29d9d6d5471520d3cb5f98b661",
+   "sha": "6e0627513e19cb5df138520037f0ebd328e213609a3982957699ab70666509c5",
    "url": "https://www.mallardroofing.com/water-damage/"
   },
   "wp-json-api": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
-   "norm_size": 412521,
-   "sha": "63c77e534a5dedcabb26bddb3d2e860d8df5af9ec655fb75badffb25f761ac44",
+   "checked": "2026-11-29T23:08:58Z",
+   "norm_size": 428636,
+   "sha": "5994a1044bf33da544dd36ba3fcc5059ab4e68bd0879fdcb73d20c19f75293da",
    "url": "https://www.mallardroofing.com/wp-json/"
   },
   "yukon-roof-repair-service": {
    "changes": 0,
-   "checked": "2026-11-29T22:55:04Z",
+   "checked": "2026-11-29T23:08:58Z",
    "norm_size": 198236,
-   "sha": "653acbeb372c52d581e832b282856431d69df7b107f159ea240b9cae99c60193",
+   "sha": "66ff7261f0e3c8989e5885d232f11130f2abb6bfaa832892650986e01f12e067",
    "url": "https://www.mallardroofing.com/yukon-roof-repair-service/"
   }
  },
- "version": 2
+ "version": 3
 }
