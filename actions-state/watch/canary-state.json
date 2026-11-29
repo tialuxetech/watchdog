@@ -1,0 +1,693 @@
+{
+ "forms": {
+  "24-7-emergency-roof-repair": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "about-us": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "after-the-storm": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "bet-on-yourself": {
+   "ids": [],
+   "missing_since": null
+  },
+  "blog": {
+   "ids": [
+    "8"
+   ],
+   "missing_since": null
+  },
+  "case-studies": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "chickasha-roof-repair-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "commercial-roofing": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "contact": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "edmond-commercial-roofing-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "edmond-roof-repair-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "edmond-roof-replacement-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "faq": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "finance": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "fort-smith": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "free-roof-inspection": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "gutter-installation": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "hail-wind-storm-damage": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "home": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "jobs": {
+   "ids": [
+    "7"
+   ],
+   "missing_since": null
+  },
+  "locations": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "mallard-nest": {
+   "ids": [
+    "12"
+   ],
+   "missing_since": null
+  },
+  "mallard-roofing-fortified-roof": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "midwest-roof-repair-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "moore-roof-repair-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "mustang-roof-repair-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "oklahoma-city-commercial-roofing-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "oklahoma-city-gutter-installation-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "oklahoma-city-hail-wind-storm-damage-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "oklahoma-city-ok": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "oklahoma-city-roof-repair-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "oklahoma-city-roof-replacement-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "oklahoma-city-water-damage-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "our-team": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "privacy-policy": {
+   "ids": [],
+   "missing_since": null
+  },
+  "projects": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "referral": {
+   "ids": [],
+   "missing_since": null
+  },
+  "rejuvaroof-partnership": {
+   "ids": [],
+   "missing_since": null
+  },
+  "roof-quote-in-30-seconds": {
+   "ids": [],
+   "missing_since": null
+  },
+  "roof-repair": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "roof-replacement": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "services": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "shawnee-roof-repair-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "terms-conditions": {
+   "ids": [],
+   "missing_since": null
+  },
+  "water-damage": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  },
+  "yukon-roof-repair-service": {
+   "ids": [
+    "4"
+   ],
+   "missing_since": null
+  }
+ },
+ "stylesheets": {
+  "style post-10464.css": {
+   "bytes": 4794
+  },
+  "style post-10471.css": {
+   "bytes": 4782
+  },
+  "style post-10478.css": {
+   "bytes": 4787
+  },
+  "style post-10485.css": {
+   "bytes": 4784
+  },
+  "style post-10492.css": {
+   "bytes": 4785
+  },
+  "style post-10499.css": {
+   "bytes": 4771
+  },
+  "style post-11901.css": {
+   "bytes": 82535
+  },
+  "style post-12259.css": {
+   "bytes": 67428
+  },
+  "style post-12273.css": {
+   "bytes": 67433
+  },
+  "style post-12274.css": {
+   "bytes": 67426
+  },
+  "style post-12275.css": {
+   "bytes": 67443
+  },
+  "style post-12277.css": {
+   "bytes": 67451
+  },
+  "style post-12278.css": {
+   "bytes": 67449
+  },
+  "style post-12279.css": {
+   "bytes": 67452
+  },
+  "style post-12443.css": {
+   "bytes": 67428
+  },
+  "style post-12457.css": {
+   "bytes": 70869
+  },
+  "style post-12480.css": {
+   "bytes": 66722
+  },
+  "style post-12489.css": {
+   "bytes": 74170
+  },
+  "style post-12500.css": {
+   "bytes": 66599
+  },
+  "style post-12511.css": {
+   "bytes": 66642
+  },
+  "style post-12524.css": {
+   "bytes": 66722
+  },
+  "style post-12525.css": {
+   "bytes": 70864
+  },
+  "style post-1315.css": {
+   "bytes": 46381
+  },
+  "style post-13420.css": {
+   "bytes": 6540
+  },
+  "style post-1390.css": {
+   "bytes": 23996
+  },
+  "style post-1409.css": {
+   "bytes": 61687
+  },
+  "style post-1424.css": {
+   "bytes": 43712
+  },
+  "style post-14845.css": {
+   "bytes": 2609
+  },
+  "style post-14851.css": {
+   "bytes": 13886
+  },
+  "style post-1518.css": {
+   "bytes": 30431
+  },
+  "style post-15603.css": {
+   "bytes": 962
+  },
+  "style post-15831.css": {
+   "bytes": 156
+  },
+  "style post-15923.css": {
+   "bytes": 62206
+  },
+  "style post-16120.css": {
+   "bytes": 82693
+  },
+  "style post-16125.css": {
+   "bytes": 18791
+  },
+  "style post-16562.css": {
+   "bytes": 47058
+  },
+  "style post-16670.css": {
+   "bytes": 92525
+  },
+  "style post-1741.css": {
+   "bytes": 12702
+  },
+  "style post-1849.css": {
+   "bytes": 73935
+  },
+  "style post-2011.css": {
+   "bytes": 73711
+  },
+  "style post-2403.css": {
+   "bytes": 1818
+  },
+  "style post-2447.css": {
+   "bytes": 16997
+  },
+  "style post-2456.css": {
+   "bytes": 30136
+  },
+  "style post-2626.css": {
+   "bytes": 3792
+  },
+  "style post-2635.css": {
+   "bytes": 3851
+  },
+  "style post-290.css": {
+   "bytes": 15848
+  },
+  "style post-2941.css": {
+   "bytes": 60988
+  },
+  "style post-3.css": {
+   "bytes": 1722
+  },
+  "style post-3015.css": {
+   "bytes": 65195
+  },
+  "style post-3040.css": {
+   "bytes": 60866
+  },
+  "style post-3071.css": {
+   "bytes": 68392
+  },
+  "style post-3085.css": {
+   "bytes": 58974
+  },
+  "style post-3095.css": {
+   "bytes": 60909
+  },
+  "style post-3599.css": {
+   "bytes": 12474
+  },
+  "style post-36.css": {
+   "bytes": 18025
+  },
+  "style post-3716.css": {
+   "bytes": 18089
+  },
+  "style post-4106.css": {
+   "bytes": 12001
+  },
+  "style post-4133.css": {
+   "bytes": 4704
+  },
+  "style post-4179.css": {
+   "bytes": 12498
+  },
+  "style post-5.css": {
+   "bytes": 3576
+  }
+ },
+ "targets": {
+  "24-7-emergency-roof-repair": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "about-us": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "after-the-storm": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "bet-on-yourself": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "blog": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "case-studies": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "chickasha-roof-repair-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "commercial-roofing": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "contact": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "edmond-commercial-roofing-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "edmond-roof-repair-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "edmond-roof-replacement-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "faq": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "finance": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "fort-smith": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "free-roof-inspection": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "gutter-installation": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "hail-wind-storm-damage": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "home": {
+   "fails": 1,
+   "since": null,
+   "status": "up"
+  },
+  "jobs": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "locations": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "mallard-nest": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "mallard-roofing-fortified-roof": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "midwest-roof-repair-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "moore-roof-repair-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "mustang-roof-repair-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "norman-roof-repair-service": {
+   "fails": 1,
+   "since": null,
+   "status": "up"
+  },
+  "oklahoma-city-commercial-roofing-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "oklahoma-city-gutter-installation-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "oklahoma-city-hail-wind-storm-damage-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "oklahoma-city-ok": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "oklahoma-city-roof-repair-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "oklahoma-city-roof-replacement-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "oklahoma-city-water-damage-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "our-team": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "privacy-policy": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "projects": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "referral": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "rejuvaroof-partnership": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "roof-quote-in-30-seconds": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "roof-repair": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "roof-replacement": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "services": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "shawnee-roof-repair-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "terms-conditions": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "water-damage": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "wp-json-api": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "yukon-roof-repair-service": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  }
+ },
+ "version": 1
+}
