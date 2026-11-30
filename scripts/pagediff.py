@@ -36,7 +36,7 @@ from pathlib import Path
 
 SNAP_DIR_NAME = "snapshots"
 STORE_NAME = "pagediff.json"
-STORE_VERSION = 3                 # bump when normalize() changes meaning: old baselines
+STORE_VERSION = 4                 # bump when normalize() changes meaning: old baselines
                                   # (sha computed under different rules) are silently rebuilt
 MIN_BODY_BYTES = 200              # below this a body is an error page, not content
 MAX_SNAPSHOT_BYTES = 2 * 1024 * 1024
@@ -64,12 +64,15 @@ VOLATILE = [
     (re.compile(r'("previous_data_hash"\s*:\s*")[^"]*(")'), r"\1\2"),
     # the intermittent image-preload tag (present on cache hits, absent on regen)
     (re.compile(r"<link[^>]*data-smush-preload[^>]*>\s*"), ""),
-    # Elementor/WP asset version stamps (?ver=179572) churn on their own -
-    # measured 2026-11-28: they changed twice in 20 minutes across 40+ pages,
-    # flooding the diff. The stamp is a cache-buster, not content; the CSS
-    # files themselves are guarded by the canary's stylesheet rules.
-    # (href comes in both quote styles on the live site.)
-    (re.compile(r'((?:href|src)=["\'][^"\']*\.(?:css|js)\?ver=)[0-9a-fA-F]+'), r"\1"),
+    # Elementor/WP asset version stamps (?ver=...) churn on their own -
+    # measured 2026-11-28: hex timestamps changed twice in 20 minutes across
+    # 40+ pages, flooding the diff; measured 2026-11-30: an Elementor Pro
+    # update bumped the PLUGIN-VERSION stamps (?ver=.4.1 -> .4.2) site-wide,
+    # firing the budget again. Both are cache-busters, not content (the value
+    # is a timestamp or a plugin version); the CSS files themselves are
+    # guarded by the canary's stylesheet rules. So strip the whole value,
+    # whatever its shape. (href comes in both quote styles on the live site.)
+    (re.compile(r'((?:href|src)=["\'][^"\']*\.(?:css|js)\?ver=)[^"\']*'), r"\1"),
     # FileBird gallery's inline <style> block appears on some responses and
     # not others - measured 2026-11-29 from GitHub's runners: ~half the pages
     # gained this exact ~1 KB static block between two runs 11 min apart. Its

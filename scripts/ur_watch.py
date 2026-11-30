@@ -67,9 +67,13 @@ def fetch_monitors(api_key, api_url, timeout):
     data = urllib.parse.urlencode({
         "api_key": api_key,
         "format": "json",
-        # the freshness signal: one (the newest) response-time datapoint per monitor
+        # the freshness signal: response-time datapoints per monitor. Ask for
+        # several - the API returns them OLDEST-FIRST, so limit=1 (used
+        # 2026-11-30) yields the oldest datapoint of the retention window
+        # (~24 h old on the free plan) and looks like UR stopped checking.
+        # classify() takes the freshest of whatever comes back.
         "response_times": "1",
-        "response_times_limit": "1",
+        "response_times_limit": "50",
     }).encode("utf-8")
     request = urllib.request.Request(
         api_url, data=data, method="POST",

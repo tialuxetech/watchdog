@@ -80,6 +80,11 @@ class TestNormalize(unittest.TestCase):
         """The 2026-11-28 alert flood: ?ver= churn on stylesheet links."""
         self.assertNotIn("179572", pagediff.normalize(CACHED_HTML))
         self.assertIn('post-5.css?ver=', pagediff.normalize(CACHED_HTML))
+        # the 2026-11-30 Elementor Pro update: PLUGIN-VERSION stamps (?ver=.4.1
+        # -> .4.2) bumped site-wide and fired the budget again - strip any shape
+        v = pagediff.normalize('<link href="https://x.test/widget-nav-menu.min.css?ver=.4.2">x</link>')
+        self.assertNotIn(".4.2", v)
+        self.assertIn("widget-nav-menu.min.css?ver=", v)
         # an unrelated query parameter is left alone
         kept = pagediff.normalize('<a href="https://x.test/page/?utm_source=t">x</a>')
         self.assertIn("utm_source=t", kept)
