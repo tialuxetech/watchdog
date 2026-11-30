@@ -42,11 +42,17 @@ jobs:
         id: canary
         env:
           CANARY_STATE_FILE: ${{ github.workspace }}/actions-state/watch/canary-state.json
-          PAGEDIFF_DIR: ${{ github.workspace }}/actions-state/watch
-          # measured 2026-11-29 from Azure runners: Flywheel 404s the site's
-          # Elementor CSS files for datacenter IPs (the container fetches the
-          # same files fine), so stylesheet rules stay the container's job;
-          # the route is also slower, hence the larger timeout
+          # measured 2026-11-29/30 from Azure runners, three vantage quirks:
+          # (1) Flywheel 404s the site's Elementor CSS files for datacenter
+          #     IPs (the container fetches the same files fine) -> stylesheet
+          #     rules stay the container's job;
+          # (2) the route is slower -> larger timeout;
+          # (3) Elementor gallery widgets SHUFFLE item order on fresh
+          #     (cache-miss) renders, and every Actions run comes from a
+          #     fresh IP -> byte-diffing false-alarms constantly. Content
+          #     diffing (pagediff) therefore stays the container's job -
+          #     its vantage sees stable cached copies.
+          PAGEDIFF_ENABLED: "0"
           CANARY_STYLESHEETS: "0"
           CANARY_TIMEOUT_SECONDS: "20"
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

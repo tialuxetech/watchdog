@@ -35,7 +35,11 @@
     "                            Actions workflows run with this; the Nodaroo container keeps them.",
     "  CANARY_TIMEOUT_SECONDS    per-request limit override (Actions uses 20; the Azure route is",
     "                            slower than the container's Stockholm one).",
-    "  PAGEDIFF_ENABLED=0        turn the content-diff layer off (Actions keeps it on)."
+    "  PAGEDIFF_ENABLED=0        turn the content-diff layer off. The Actions workflows run with",
+    "                            it OFF (measured 2026-11-30: Elementor galleries shuffle item",
+    "                            order on cache-miss renders and every Actions run comes from a",
+    "                            fresh IP, so byte-diffs false-alarm there). The container keeps",
+    "                            it on - its vantage sees stable cached copies."
   ],
   "user_agent": "MallardWatchdog-Canary/1.1",
   "timeout_seconds": 10,
