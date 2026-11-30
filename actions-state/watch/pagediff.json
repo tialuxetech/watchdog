@@ -1,15 +1,6 @@
 {
  "alert_log": [
-  1796011829.6177952,
-  1796011829.6669014,
-  1796011829.7186272,
-  1796011829.8391156,
-  1796011829.9036014,
-  1796011829.9482687,
-  1796011829.991119,
-  1796011830.034335,
-  1796011830.2184694,
-  1796011830.2739835
+  1796054929.7973883
  ],
  "pages": {
   "24-7-emergency-roof-repair": {
@@ -151,11 +142,11 @@
    "url": "https://www.mallardroofing.com/hail-wind-storm-damage/"
   },
   "home": {
-   "changes": 1,
-   "checked": "2026-11-30T04:10:29Z",
-   "last_alert": 1796011829.6177952,
+   "changes": 2,
+   "checked": "2026-11-30T16:08:49Z",
+   "last_alert": 1796054929.7973883,
    "norm_size": 237558,
-   "sha": "0660da4022fe5f5ce37eb2359353cadf52295b448c1a082b6b0e6f601cbf6c7f",
+   "sha": "b0a59c202f99fa4303182bc6b9dee6da985a80ad6f078b8e1ce0ac4c5a96a278",
    "url": "https://www.mallardroofing.com/"
   },
   "jobs": {
