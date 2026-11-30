@@ -11,13 +11,16 @@ API on the same 30-minute cadence as watch.yml and:
      normal alert channels (Telegram), so UR events reach the same place the
      canary alerts do. Status 8 ("seems down") is UR's own retry window and is
      ignored, exactly as UR's own alerting ignores it.
-  2. detects STALENESS: UR checks every 5 minutes, so the newest response-time
-     datapoint of the active monitors should be younger than ~25 minutes. The
-     v2 API exposes no "last checked" field; response datapoints are the
-     freshness signal it does expose. If a monitor returns no datapoints that
-     monitor contributes nothing (a missing signal never causes a false
-     alarm); if NO active monitor has datapoints, the staleness check is
-     marked unknown and skipped for that run.
+  2. detects STALENESS: the v2 API exposes no "last checked" field, so the
+     freshness signal is the newest response-time datapoint across the active
+     monitors. Measured on the free plan (2026-11-30): datapoints are NOT
+     recorded per check - the freshest seen was ~19-24 h old - so the default
+     threshold is 36 h: quiet enough to never false-alarm on the coarse
+     signal, still tight enough that a UR that truly stops (no datapoints at
+     all) alerts within a day or two. Set UR_STALE_MINUTES to tune. If a
+     monitor returns no datapoints it contributes nothing (a missing signal
+     never causes a false alarm); if NO active monitor has datapoints, the
+     staleness check is marked unknown and skipped for that run.
   3. pings a Healthchecks.io dead-man's switch (HEALTHCHECK_UR_URL) so the
      Actions schedule that runs this script is itself watched; /fail on API
      trouble or staleness.
@@ -32,7 +35,8 @@ Env (process environment wins over the repo .env):
                           exit 0 with a note, so the job stays green until
                           the hand-off pastes the secret.
   UR_STATE_FILE           state path (default <repo>/actions-state/ur/state.json)
-  UR_STALE_MINUTES        staleness threshold (default 25)
+  UR_STALE_MINUTES        staleness threshold in minutes (default 2160 = 36 h;
+                          the free-plan datapoint signal is coarse, see above)
   UR_API_URL              endpoint override (default v2 getMonitors)
   UR_TIMEOUT_SECONDS      per-request limit (default 30)
   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SMTP_*   via canary.deliver_alerts
@@ -286,9 +290,9 @@ def main(argv):
                   f"{'pinged' + (' (/fail)' if failed else '') if ok else 'FAILED: ' + detail}")
 
     try:
-        stale_minutes = float(canary.setting(env, "UR_STALE_MINUTES", "25"))
+        stale_minutes = float(canary.setting(env, "UR_STALE_MINUTES", "2160"))
     except ValueError:
-        stale_minutes = 25.0
+        stale_minutes = 2160.0
 
     return run_watch(env, log, UrState(state_path), fetch=fetch, deliver=deliver,
                      ping=ping, now=time.time, stale_minutes=stale_minutes)
