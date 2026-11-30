@@ -1,5 +1,9 @@
 {
- "alert_log": [],
+ "alert_log": [
+  1796065422.7565112,
+  1796065424.064948,
+  1796065424.8300095
+ ],
  "pages": {
   "24-7-emergency-roof-repair": {
    "changes": 0,
@@ -79,10 +83,11 @@
    "url": "https://www.mallardroofing.com/edmond-roof-repair-service/"
   },
   "edmond-roof-replacement-service": {
-   "changes": 0,
-   "checked": "2026-11-30T18:55:08Z",
+   "changes": 1,
+   "checked": "2026-11-30T19:03:44Z",
+   "last_alert": 1796065424.064948,
    "norm_size": 198706,
-   "sha": "90619f48ba80016939bd9889edbd738b1454fe455cd735ad1a8eb5ece4fe8995",
+   "sha": "813b73edeb2867a88d1c9efac57d4703933fd0d3015d3db6a0a18d6edc7c1c89",
    "url": "https://www.mallardroofing.com/edmond-roof-replacement-service/"
   },
   "faq": {
@@ -128,10 +133,11 @@
    "url": "https://www.mallardroofing.com/hail-wind-storm-damage/"
   },
   "home": {
-   "changes": 0,
-   "checked": "2026-11-30T18:55:08Z",
+   "changes": 1,
+   "checked": "2026-11-30T19:03:43Z",
+   "last_alert": 1796065422.7565112,
    "norm_size": 237367,
-   "sha": "4ff62659417ae8df785d7388d28f96316bfa1881b72292be28029aa094c14579",
+   "sha": "e09f3798802eb8833141fab1a037b7a4949c76fd78d526662426c642f4d2172a",
    "url": "https://www.mallardroofing.com/"
   },
   "jobs": {
@@ -177,10 +183,11 @@
    "url": "https://www.mallardroofing.com/moore-roof-repair-service/"
   },
   "mustang-roof-repair-service": {
-   "changes": 0,
-   "checked": "2026-11-30T18:55:08Z",
+   "changes": 1,
+   "checked": "2026-11-30T19:03:46Z",
+   "last_alert": 1796065424.8300095,
    "norm_size": 198154,
-   "sha": "b98c620f1e6ff5ecdd94b79b56bda05948ef2d3e66d7151a832392d86e05c24e",
+   "sha": "5f7e10bbcc26c48540a9d1c2199801cf21248a8667ea81bb81742c9df19ecfb9",
    "url": "https://www.mallardroofing.com/mustang-roof-repair-service/"
   },
   "norman-roof-repair-service": {
