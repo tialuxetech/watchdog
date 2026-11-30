@@ -3,8 +3,8 @@
 
 Routes that work on Nodaroo's panel fork (verified 2026-11-27):
   GET  /api/client/servers/{id}/files/list?directory=<dir>
-  GET  /api/client/servers/{id}/files/contents?file=<path>   (base64)
-  POST /api/client/servers/{id}/files/write?file=<path>      {"content": base64}
+  GET  /api/client/servers/{id}/files/contents?file=<path>   (raw bytes)
+  POST /api/client/servers/{id}/files/write?file=<path>      (the request body IS the file text)
   POST /api/client/servers/{id}/files/delete                 {"root", "files": [..]}
   PUT  /api/client/servers/{id}/startup/variable             {"key", "value"}   (fork uses PUT)
   POST /api/client/servers/{id}/settings/reinstall           202
@@ -23,6 +23,10 @@ Usage:
   python tools/nodaroo_push.py --key ptlc_xxx read <remote-path>
   python tools/nodaroo_push.py --key ptlc_xxx delete <remote-path>
   python tools/nodaroo_push.py --key ptlc_xxx restart
+
+In Git Bash on Windows, prefix the command with MSYS2_ARG_CONV_EXCL="*" or
+paths starting with / get rewritten into Windows paths. Paths are relative to
+the container root ("/" is the root; "/home/container" itself will not list).
 """
 
 import argparse
@@ -58,6 +62,20 @@ def raw_call(base, key, method, path, body=None, content_type="text/plain"):
         return err.code, err.read().decode("utf-8", "replace")[:500]
     except Exception as exc:  # noqa: BLE001 - report any transport failure
         return None, f"{type(exc).__name__}: {exc}"
+
+
+def api(base, key, method, path, payload=None):
+    """One REST call that speaks JSON on both sides. Returns (status, dict).
+
+    Unlike files/write and files/contents (raw bodies, see raw_call), the
+    list / power / resources routes take and return JSON."""
+    body = json.dumps(payload) if payload is not None else None
+    status, text = raw_call(base, key, method, path, body,
+                            content_type="application/json" if body else None)
+    try:
+        return status, json.loads(text)
+    except ValueError:
+        return status, {}
 
 
 def main():
