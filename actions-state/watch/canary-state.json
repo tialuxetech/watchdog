@@ -100,6 +100,12 @@
    ],
    "missing_since": null
   },
+  "hail-5-draft": {
+   "ids": [
+    "13"
+   ],
+   "missing_since": null
+  },
   "hail-wind-storm-damage": {
    "ids": [
     "4"
@@ -535,6 +541,11 @@
    "status": "up"
   },
   "gutter-installation": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "hail-5-draft": {
    "fails": 0,
    "since": null,
    "status": "up"
