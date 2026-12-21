@@ -62,6 +62,12 @@
    ],
    "missing_since": null
   },
+  "dec-5-hail-insurance-claims": {
+   "ids": [
+    "13"
+   ],
+   "missing_since": null
+  },
   "edmond-commercial-roofing-service": {
    "ids": [
     "13",
@@ -372,6 +378,11 @@
    "status": "up"
   },
   "contact": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "dec-5-hail-insurance-claims": {
    "fails": 0,
    "since": null,
    "status": "up"
