@@ -526,7 +526,7 @@
  },
  "targets": {
   "24-7-emergency-roof-repair": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -566,7 +566,7 @@
    "status": "up"
   },
   "contact": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -576,7 +576,7 @@
    "status": "up"
   },
   "edmond-commercial-roofing-service": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -606,7 +606,7 @@
    "status": "up"
   },
   "free-roof-inspection": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -626,7 +626,7 @@
    "status": "up"
   },
   "home": {
-   "fails": 1,
+   "fails": 0,
    "since": "2026-11-29T23:08:58Z",
    "status": "up"
   },
@@ -731,7 +731,7 @@
    "status": "up"
   },
   "roof-quote-in-30-seconds": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
