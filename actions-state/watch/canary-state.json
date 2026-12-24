@@ -526,7 +526,7 @@
  },
  "targets": {
   "24-7-emergency-roof-repair": {
-   "fails": 0,
+   "fails": 1,
    "since": null,
    "status": "up"
   },
@@ -566,7 +566,7 @@
    "status": "up"
   },
   "contact": {
-   "fails": 0,
+   "fails": 1,
    "since": null,
    "status": "up"
   },
@@ -576,19 +576,19 @@
    "status": "up"
   },
   "edmond-commercial-roofing-service": {
-   "fails": 0,
+   "fails": 1,
    "since": null,
    "status": "up"
   },
   "edmond-roof-repair-service": {
-   "fails": 1,
-   "since": null,
-   "status": "up"
+   "fails": 2,
+   "since": "2026-12-24T16:29:49Z",
+   "status": "down"
   },
   "edmond-roof-replacement-service": {
-   "fails": 1,
-   "since": null,
-   "status": "up"
+   "fails": 2,
+   "since": "2026-12-24T16:29:49Z",
+   "status": "down"
   },
   "faq": {
    "fails": 0,
@@ -606,7 +606,7 @@
    "status": "up"
   },
   "free-roof-inspection": {
-   "fails": 0,
+   "fails": 1,
    "since": null,
    "status": "up"
   },
@@ -626,7 +626,7 @@
    "status": "up"
   },
   "home": {
-   "fails": 0,
+   "fails": 1,
    "since": "2026-11-29T23:08:58Z",
    "status": "up"
   },
@@ -731,7 +731,7 @@
    "status": "up"
   },
   "roof-quote-in-30-seconds": {
-   "fails": 0,
+   "fails": 1,
    "since": null,
    "status": "up"
   },
@@ -771,9 +771,9 @@
    "status": "up"
   },
   "yukon-roof-repair-service": {
-   "fails": 1,
-   "since": null,
-   "status": "up"
+   "fails": 2,
+   "since": "2026-12-24T16:29:49Z",
+   "status": "down"
   },
   "yukon-roof-replacement-service": {
    "fails": 0,
