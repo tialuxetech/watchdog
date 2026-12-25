@@ -399,14 +399,14 @@
    "status": "up"
   },
   "edmond-roof-repair-service": {
-   "fails": 1,
-   "since": null,
-   "status": "up"
+   "fails": 2,
+   "since": "2026-12-25T20:45:17Z",
+   "status": "down"
   },
   "edmond-roof-replacement-service": {
-   "fails": 1,
-   "since": null,
-   "status": "up"
+   "fails": 2,
+   "since": "2026-12-25T20:45:17Z",
+   "status": "down"
   },
   "faq": {
    "fails": 0,
@@ -589,9 +589,9 @@
    "status": "up"
   },
   "yukon-roof-repair-service": {
-   "fails": 1,
-   "since": null,
-   "status": "up"
+   "fails": 2,
+   "since": "2026-12-25T20:45:17Z",
+   "status": "down"
   },
   "yukon-roof-replacement-service": {
    "fails": 0,
