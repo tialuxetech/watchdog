@@ -77,17 +77,15 @@
   },
   "edmond-roof-repair-service": {
    "ids": [
-    "13",
-    "4"
+    "13"
    ],
-   "missing_since": 1798145187.3144042
+   "missing_since": null
   },
   "edmond-roof-replacement-service": {
    "ids": [
-    "13",
-    "4"
+    "13"
    ],
-   "missing_since": 1798145187.606873
+   "missing_since": null
   },
   "faq": {
    "ids": [
@@ -330,10 +328,9 @@
   },
   "yukon-roof-repair-service": {
    "ids": [
-    "13",
-    "4"
+    "13"
    ],
-   "missing_since": 1798145187.475774
+   "missing_since": null
   },
   "yukon-roof-replacement-service": {
    "ids": [
@@ -399,14 +396,14 @@
    "status": "up"
   },
   "edmond-roof-repair-service": {
-   "fails": 2,
-   "since": "2026-12-25T20:45:17Z",
-   "status": "down"
+   "fails": 0,
+   "since": "2026-12-26T19:30:54Z",
+   "status": "up"
   },
   "edmond-roof-replacement-service": {
-   "fails": 2,
-   "since": "2026-12-25T20:45:17Z",
-   "status": "down"
+   "fails": 0,
+   "since": "2026-12-26T19:30:54Z",
+   "status": "up"
   },
   "faq": {
    "fails": 0,
@@ -589,9 +586,9 @@
    "status": "up"
   },
   "yukon-roof-repair-service": {
-   "fails": 2,
-   "since": "2026-12-25T20:45:17Z",
-   "status": "down"
+   "fails": 0,
+   "since": "2026-12-26T19:30:54Z",
+   "status": "up"
   },
   "yukon-roof-replacement-service": {
    "fails": 0,
