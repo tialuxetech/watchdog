@@ -608,7 +608,7 @@
    "status": "up"
   },
   "gutter-installation": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
@@ -758,7 +758,7 @@
    "status": "up"
   },
   "water-damage": {
-   "fails": 1,
+   "fails": 0,
    "since": null,
    "status": "up"
   },
