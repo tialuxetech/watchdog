@@ -279,6 +279,12 @@
    ],
    "missing_since": null
   },
+  "reviews": {
+   "ids": [
+    "13"
+   ],
+   "missing_since": null
+  },
   "roof-quote-in-30-seconds": {
    "ids": [
     "13"
@@ -314,6 +320,12 @@
    "missing_since": null
   },
   "terms-conditions": {
+   "ids": [
+    "13"
+   ],
+   "missing_since": null
+  },
+  "warranty": {
    "ids": [
     "13"
    ],
@@ -545,6 +557,11 @@
    "since": null,
    "status": "up"
   },
+  "reviews": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
   "roof-quote-in-30-seconds": {
    "fails": 0,
    "since": null,
@@ -571,6 +588,11 @@
    "status": "up"
   },
   "terms-conditions": {
+   "fails": 0,
+   "since": null,
+   "status": "up"
+  },
+  "warranty": {
    "fails": 0,
    "since": null,
    "status": "up"
